@@ -1093,9 +1093,6 @@
   <div class="wrap">
     <div class="fname">AMIRA ALDAHAB · GIFTS FOR YOU</div>
     <div>© 2026 Amira Aldahab Gifts for You. All rights reserved.</div>
-    <div style="margin-top:.55rem">
-      <a href="admin.html" style="color:#a99f8b;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-bottom:1px dashed rgba(212,175,55,.45)">Staff · Payments Admin</a>
-    </div>
   </div>
 </footer>
 
@@ -1146,7 +1143,32 @@
   var orders = load("amira_orders", []);
   var sessionEmail = localStorage.getItem("amira_session");
 
+  /* ---- live server mode (falls back to browser storage when offline) ---- */
+  var serverMode = false;
+  var token = localStorage.getItem("amira_token") || null;
+  var cachedUser = load("amira_user", null);
+
+  function apiFetch(path, method, body, useToken){
+    var headers = { "Content-Type": "application/json" };
+    if(useToken && token) headers["Authorization"] = "Bearer " + token;
+    return fetch(path, {
+      method: method || "GET",
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok){
+          var err = new Error(data.error || ("Request failed (" + r.status + ")"));
+          err.status = r.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
   function currentUser(){
+    if(serverMode) return cachedUser;
     if(!sessionEmail) return null;
     for(var i=0;i<users.length;i++){ if(users[i].email === sessionEmail) return users[i]; }
     return null;
@@ -1223,6 +1245,23 @@
     if(pass.length < 6) return showAlert(alertEl, "Password must be at least 6 characters.");
     if(pass !== pass2) return showAlert(alertEl, "Passwords do not match.");
 
+    if(serverMode){
+      var suBtn = this.querySelector('button[type="submit"]');
+      suBtn.disabled = true;
+      apiFetch("/api/auth/signup", "POST", { name:name, email:email, password:pass })
+        .then(function(d){
+          token = d.token;
+          localStorage.setItem("amira_token", token);
+          cachedUser = d.user;
+          save("amira_user", d.user);
+          $("#signupForm").reset();
+          goHome();
+        })
+        .catch(function(err){ showAlert(alertEl, err.message); })
+        .then(function(){ suBtn.disabled = false; });
+      return;
+    }
+
     for(var i=0;i<users.length;i++){
       if(users[i].email === email) return showAlert(alertEl, "An account with this email already exists. Please log in.");
     }
@@ -1247,6 +1286,23 @@
     if(!validEmail(email)) return showAlert(alertEl, "Please enter a valid email address.");
     if(!pass) return showAlert(alertEl, "Please enter your password.");
 
+    if(serverMode){
+      var liBtn = this.querySelector('button[type="submit"]');
+      liBtn.disabled = true;
+      apiFetch("/api/auth/login", "POST", { email:email, password:pass })
+        .then(function(d){
+          token = d.token;
+          localStorage.setItem("amira_token", token);
+          cachedUser = d.user;
+          save("amira_user", d.user);
+          $("#loginForm").reset();
+          goHome();
+        })
+        .catch(function(err){ showAlert(alertEl, err.message); })
+        .then(function(){ liBtn.disabled = false; });
+      return;
+    }
+
     var found = null;
     for(var i=0;i<users.length;i++){
       if(users[i].email === email){ found = users[i]; break; }
@@ -1262,6 +1318,13 @@
   });
 
   function logout(){
+    if(serverMode && token){
+      apiFetch("/api/auth/logout", "POST", {}, true).catch(function(){});
+    }
+    token = null;
+    cachedUser = null;
+    localStorage.removeItem("amira_token");
+    localStorage.removeItem("amira_user");
     localStorage.removeItem("amira_session");
     sessionEmail = null;
     resetDraft();
@@ -1641,37 +1704,53 @@
   });
 
   /* --- complete order --- */
-  function completePayment(methodLabel, detail){
-    var s = state.shipping;
-    var ref = "AA-" + Date.now().toString(36).toUpperCase().slice(-6) +
-              Math.floor(Math.random()*90 + 10);
-    var now = new Date();
+  function localRef(){
+    return "AA-" + Date.now().toString(36).toUpperCase().slice(-6) +
+           Math.floor(Math.random()*90 + 10);
+  }
 
-    var payment = { method:methodLabel, detail:detail, amount:state.fee, status:"Paid" };
-    var order = {
-      ref: ref,
-      user: sessionEmail,
-      giftType: state.giftType,
-      moneyAmount: state.giftType === "money" ? state.moneyAmount : null,
-      goldBars: state.giftType === "gold" ? state.goldBars : null,
-      shipping: s,
-      fee: state.fee,
-      payment: payment,
-      created: now.toISOString()
-    };
-    orders.push(order);
-    save("amira_orders", orders);
-
+  function finishSuccess(ref, payment, when){
     $("#successRef").textContent = ref;
     $("#okGift").textContent = state.giftType === "money"
       ? "Money gift · " + money(state.moneyAmount)
       : "Gold delivery · " + state.goldBars + " gold bars";
-    $("#okDest").textContent = COUNTRY_NAMES[s.country] + " — " + s.city;
+    $("#okDest").textContent = COUNTRY_NAMES[state.shipping.country] + " — " + state.shipping.city;
     $("#okFee").textContent = money(state.fee);
-    $("#okPay").textContent = methodLabel + " · " + detail + " · Paid ✓";
-    $("#okDate").textContent = now.toLocaleString();
-
+    $("#okPay").textContent = payment.method + " · " + payment.detail + " · Paid ✓";
+    $("#okDate").textContent = (when ? new Date(when) : new Date()).toLocaleString();
     showView("success");
+  }
+
+  function completePayment(methodLabel, detail){
+    var payment = { method:methodLabel, detail:detail, amount:state.fee, status:"Paid" };
+    var payload = {
+      giftType: state.giftType,
+      moneyAmount: state.giftType === "money" ? state.moneyAmount : null,
+      goldBars: state.giftType === "gold" ? state.goldBars : null,
+      shipping: state.shipping,
+      fee: state.fee,
+      payment: payment
+    };
+
+    function saveLocal(){
+      var ref = localRef();
+      var order = { ref:ref, user: sessionEmail || (cachedUser && cachedUser.email) || "", created:new Date().toISOString() };
+      for(var k in payload) order[k] = payload[k];
+      orders.push(order);
+      save("amira_orders", orders);
+      return ref;
+    }
+
+    if(serverMode){
+      apiFetch("/api/orders", "POST", payload, true)
+        .then(function(d){ finishSuccess(d.ref, payment, d.created); })
+        .catch(function(){
+          // offline fallback: keep a local copy so the flow still completes
+          finishSuccess(saveLocal(), payment);
+        });
+    } else {
+      finishSuccess(saveLocal(), payment);
+    }
   }
 
   $("#newGift").addEventListener("click", function(){
@@ -1698,15 +1777,56 @@
   setGold(5);
   setCrypto("BTC");
 
-  if(sessionEmail && currentUser()){
-    goHome();
-  } else {
-    if(sessionEmail){ localStorage.removeItem("amira_session"); sessionEmail = null; }
-    setAuthTab("signup");
-    showView("auth");
+  function bootLocal(){
+    sessionEmail = localStorage.getItem("amira_session");
+    if(sessionEmail && currentUser()){
+      goHome();
+    } else {
+      if(sessionEmail){ localStorage.removeItem("amira_session"); sessionEmail = null; }
+      setAuthTab("signup");
+      showView("auth");
+    }
   }
+
+  function bootServer(){
+    if(token){
+      apiFetch("/api/auth/me", "GET", null, true)
+        .then(function(u){
+          cachedUser = u;
+          save("amira_user", u);
+          goHome();
+        })
+        .catch(function(){
+          token = null;
+          cachedUser = null;
+          localStorage.removeItem("amira_token");
+          localStorage.removeItem("amira_user");
+          bootLocal();
+        });
+    } else {
+      bootLocal();
+    }
+  }
+
+  fetch("/api/health", { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("down"); return r.json(); })
+    .then(function(){ serverMode = true; bootServer(); })
+    .catch(function(){ serverMode = false; bootLocal(); });
 })();
 </script>
+<!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b1b3336ea09504407fee378/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

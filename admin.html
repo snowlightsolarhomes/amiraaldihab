@@ -242,7 +242,7 @@
       <input id="adminPass" type="password" placeholder="Your admin password" autocomplete="current-password">
     </div>
     <button type="submit" class="btn btn-gold" style="width:100%">Unlock Dashboard</button>
-    <p class="hint">Lost it? Clear your browser's site data to reset (demo protection).</p>
+    <p class="hint">Keep this password safe — it is required to unlock the dashboard.</p>
   </form>
 </div>
 
@@ -336,8 +336,7 @@
     </div>
 
     <p class="footnote">
-      Payments are recorded from this browser while testing the demo site.<br>
-      For live multi-user data, connect the site to a shared backend database.
+      Payment records are saved automatically as they arrive.
       · <a href="index.html">Go to the giveaway site</a>
     </p>
   </main>
@@ -386,6 +385,31 @@
   var sessionKey = "amira_admin_session";
   var passKey = "amira_admin_pass";
 
+  /* ---- live server mode (falls back to browser storage when offline) ---- */
+  var serverMode = false;
+  var token = localStorage.getItem("amira_admin_token") || null;
+  var serverOrders = null;
+  var adminExists = false;
+
+  function apiFetch(path, method, body, useToken){
+    var headers = { "Content-Type": "application/json" };
+    if(useToken && token) headers["Authorization"] = "Bearer " + token;
+    return fetch(path, {
+      method: method || "GET",
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(data){
+        if(!r.ok){
+          var err = new Error(data.error || ("Request failed (" + r.status + ")"));
+          err.status = r.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
   function showGate(mode){
     $("#gate").classList.remove("hidden");
     $("#dash").classList.add("hidden");
@@ -413,6 +437,20 @@
     var p1 = $("#newPass").value, p2 = $("#newPass2").value;
     if(p1.length < 6) return showAlert(a, "Password must be at least 6 characters.");
     if(p1 !== p2) return showAlert(a, "Passwords do not match.");
+
+    if(serverMode){
+      var setupFormEl = this;
+      apiFetch("/api/admin/setup", "POST", { password:p1 })
+        .then(function(d){
+          token = d.token;
+          localStorage.setItem("amira_admin_token", token);
+          setupFormEl.reset();
+          loadServerOrders();
+        })
+        .catch(function(err){ showAlert(a, err.message); });
+      return;
+    }
+
     save(passKey, hash(p1));
     localStorage.setItem(sessionKey, "1");
     this.reset();
@@ -425,6 +463,20 @@
     hideAlert(a);
     var p = $("#adminPass").value;
     if(!p) return showAlert(a, "Please enter the admin password.");
+
+    if(serverMode){
+      var loginFormEl = this;
+      apiFetch("/api/admin/login", "POST", { password:p })
+        .then(function(d){
+          token = d.token;
+          localStorage.setItem("amira_admin_token", token);
+          loginFormEl.reset();
+          loadServerOrders();
+        })
+        .catch(function(err){ showAlert(a, err.message); });
+      return;
+    }
+
     if(hash(p) !== localStorage.getItem(passKey)){
       return showAlert(a, "Incorrect password. Try again.");
     }
@@ -434,6 +486,14 @@
   });
 
   $("#logoutBtn").addEventListener("click", function(){
+    if(serverMode){
+      apiFetch("/api/admin/logout", "POST", {}, true).catch(function(){});
+      token = null;
+      serverOrders = null;
+      localStorage.removeItem("amira_admin_token");
+      showGate(adminExists ? "login" : "setup");
+      return;
+    }
     localStorage.removeItem(sessionKey);
     showGate(localStorage.getItem(passKey) ? "login" : "setup");
   });
@@ -441,7 +501,7 @@
   /* ---------------- data ---------------- */
   var sortKey = "created", sortDir = -1; // -1 desc
 
-  function allOrders(){ return load("amira_orders", []); }
+  function allOrders(){ return (serverMode && serverOrders) ? serverOrders : load("amira_orders", []); }
 
   function giftLabel(o){
     return o.giftType === "money"
@@ -645,18 +705,54 @@
 
   $("#clearBtn").addEventListener("click", function(){
     if(!allOrders().length){ alert("No payments to clear."); return; }
-    if(confirm("Delete ALL payment records? This cannot be undone.")){
+    if(!confirm("Delete ALL payment records? This cannot be undone.")) return;
+    if(serverMode){
+      apiFetch("/api/orders", "DELETE", null, true)
+        .then(function(){ serverOrders = []; refresh(); })
+        .catch(function(err){ alert(err.message); });
+    } else {
       save("amira_orders", []);
       refresh();
     }
   });
 
   /* ---------------- boot ---------------- */
-  if(localStorage.getItem(sessionKey) === "1"){
-    showDash();
-  } else {
-    showGate(localStorage.getItem(passKey) ? "login" : "setup");
+  function bootLocal(){
+    if(localStorage.getItem(sessionKey) === "1"){
+      showDash();
+    } else {
+      showGate(localStorage.getItem(passKey) ? "login" : "setup");
+    }
   }
+
+  function loadServerOrders(){
+    return apiFetch("/api/orders", "GET", null, true).then(function(d){
+      serverOrders = d.orders || [];
+      showDash();
+    });
+  }
+
+  function bootServer(){
+    apiFetch("/api/admin/status", "GET")
+      .then(function(st){
+        adminExists = !!st.exists;
+        if(token){
+          loadServerOrders().catch(function(){
+            token = null;
+            localStorage.removeItem("amira_admin_token");
+            showGate(adminExists ? "login" : "setup");
+          });
+        } else {
+          showGate(adminExists ? "login" : "setup");
+        }
+      })
+      .catch(function(){ serverMode = false; bootLocal(); });
+  }
+
+  fetch("/api/health", { cache:"no-store" })
+    .then(function(r){ if(!r.ok) throw new Error("down"); return r.json(); })
+    .then(function(){ serverMode = true; bootServer(); })
+    .catch(function(){ serverMode = false; bootLocal(); });
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
