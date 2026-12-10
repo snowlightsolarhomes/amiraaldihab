@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Payments Admin · Amira Aldahab Gifts for You</title>
+<style>
+  :root{
+    --bg:#0b0a07;
+    --bg-2:#14110b;
+    --panel:rgba(255,255,255,.045);
+    --border:rgba(212,175,55,.28);
+    --border-soft:rgba(212,175,55,.16);
+    --gold:#d4af37;
+    --gold-light:#f4e3a1;
+    --text:#f3eee2;
+    --muted:#a99f8b;
+    --ok:#7fcf9a;
+    --danger:#e2735f;
+    --font-head:Georgia,"Times New Roman",serif;
+    --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--font-body);background:var(--bg);color:var(--text);
+    min-height:100vh;line-height:1.5;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(212,175,55,.13), transparent 60%),
+      radial-gradient(700px 480px at 110% 20%, rgba(212,175,55,.09), transparent 55%),
+      linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%);
+  }
+  .hidden{display:none !important}
+  .wrap{width:min(1180px,94vw);margin-inline:auto}
+
+  /* header */
+  .topbar{
+    position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(11,10,7,.8);border-bottom:1px solid var(--border-soft);
+  }
+  .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .brand-mark{
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 28%,#fff6d8,#d4af37 55%,#8f6f1f);
+    color:#1a1405;font-weight:800;font-family:var(--font-head);font-size:1.1rem;
+    box-shadow:0 0 0 4px rgba(212,175,55,.18);
+  }
+  .brand h1{
+    font-family:var(--font-head);font-size:1.05rem;letter-spacing:.13em;font-weight:700;
+    background:linear-gradient(100deg,#fff6dc 10%,#e8c765 45%,#f4e3a1 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2;
+  }
+  .brand small{display:block;font-size:.62rem;letter-spacing:.4em;color:var(--muted);text-transform:uppercase}
+  .top-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+
+  .btn{
+    border:none;cursor:pointer;border-radius:999px;font-family:var(--font-body);
+    font-size:.88rem;font-weight:700;letter-spacing:.03em;padding:.6rem 1.3rem;
+    transition:.2s;display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;
+  }
+  .btn-gold{
+    background:linear-gradient(135deg,#f9ecc4,#e8c765 30%,#d4af37 60%,#b8912a);
+    color:#1c1607;box-shadow:0 8px 20px rgba(212,175,55,.28), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .btn-gold:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn-ghost{background:transparent;color:var(--gold-light);border:1px solid var(--border);font-weight:600}
+  .btn-ghost:hover{background:rgba(212,175,55,.12)}
+  .btn-danger{background:rgba(226,115,95,.14);color:#f0a797;border:1px solid rgba(226,115,95,.45);font-weight:600}
+  .btn-danger:hover{background:rgba(226,115,95,.26)}
+  .btn-sm{padding:.45rem .95rem;font-size:.8rem}
+
+  /* gate */
+  .gate{
+    max-width:430px;margin:9vh auto 3rem;padding:2.4rem 2rem;
+    background:var(--panel);border:1px solid var(--border-soft);border-radius:24px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);text-align:center;
+  }
+  .gate .lock{
+    width:74px;height:74px;margin:0 auto 1.2rem;border-radius:50%;
+    display:grid;place-items:center;font-size:1.9rem;
+    background:radial-gradient(circle at 32% 28%,#fff6d8,#d4af37 60%,#8f6f1f);
+    box-shadow:0 0 0 8px rgba(212,175,55,.14),0 14px 34px rgba(212,175,55,.3);
+  }
+  .gate h2{font-family:var(--font-head);color:var(--gold-light);letter-spacing:.06em;font-size:1.5rem;margin-bottom:.4rem}
+  .gate p{color:var(--muted);font-size:.92rem;margin-bottom:1.5rem}
+  .field{text-align:left;margin-bottom:1rem}
+  .field label{display:block;font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;font-weight:600}
+  .field input{
+    width:100%;padding:.85rem 1rem;border-radius:12px;background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.13);color:var(--text);font-size:.97rem;font-family:var(--font-body);
+  }
+  .field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.16)}
+  .alert{
+    background:rgba(226,115,95,.12);border:1px solid rgba(226,115,95,.45);color:#f0a797;
+    padding:.65rem .9rem;border-radius:10px;font-size:.87rem;margin-bottom:1rem;display:none;text-align:left;
+  }
+  .alert.show{display:block}
+  .alert.info{background:rgba(212,175,55,.1);border-color:var(--border);color:var(--gold-light)}
+  .gate .hint{font-size:.78rem;color:var(--muted);margin-top:1rem}
+
+  /* dashboard */
+  .page-head{margin:2rem 0 1.4rem}
+  .page-head h2{
+    font-family:var(--font-head);font-size:clamp(1.5rem,3.5vw,2.1rem);letter-spacing:.04em;
+    background:linear-gradient(100deg,#fff6dc,#e8c765 45%,#f4e3a1 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .page-head p{color:var(--muted);font-size:.92rem;margin-top:.3rem}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem}
+  .stat{
+    background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid var(--border-soft);border-radius:18px;padding:1.25rem 1.3rem;position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 120px at 50% -30%, rgba(212,175,55,.18), transparent 70%)}
+  .stat .k{position:relative;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+  .stat .v{
+    position:relative;font-family:var(--font-head);font-size:clamp(1.6rem,3.5vw,2.1rem);font-weight:700;
+    background:linear-gradient(100deg,#fff6dc,#e8c765 50%,#d4af37);
+    -webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15;
+  }
+  .stat .s{position:relative;font-size:.78rem;color:var(--muted);margin-top:.3rem}
+
+  .toolbar{
+    display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;
+    background:var(--panel);border:1px solid var(--border-soft);border-radius:16px;padding:.9rem 1rem;
+  }
+  .toolbar input,.toolbar select{
+    padding:.6rem .85rem;border-radius:10px;background:rgba(0,0,0,.35);
+    border:1px solid rgba(255,255,255,.13);color:var(--text);font-size:.88rem;font-family:var(--font-body);
+  }
+  .toolbar input{flex:1;min-width:190px}
+  .toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--gold)}
+  .toolbar select option{background:#17130c}
+  .toolbar .spacer{flex:1}
+
+  .table-card{
+    background:var(--panel);border:1px solid var(--border-soft);border-radius:18px;
+    overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:940px}
+  thead th{
+    text-align:left;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-light);
+    padding:.95rem 1rem;background:rgba(212,175,55,.09);border-bottom:1px solid var(--border-soft);
+    white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  thead th:hover{color:#fff3cf}
+  thead th .arr{opacity:.5;font-size:.7rem}
+  tbody td{
+    padding:.85rem 1rem;font-size:.89rem;border-bottom:1px solid rgba(255,255,255,.06);
+    vertical-align:top;
+  }
+  tbody tr{cursor:pointer;transition:.15s}
+  tbody tr:hover{background:rgba(212,175,55,.07)}
+  tbody tr:last-child td{border-bottom:none}
+  .ref{font-weight:800;color:var(--gold-light);letter-spacing:.05em;white-space:nowrap}
+  .sub{display:block;font-size:.76rem;color:var(--muted);margin-top:.15rem}
+  .pill{
+    display:inline-block;border-radius:999px;padding:.22rem .7rem;font-size:.75rem;font-weight:700;
+    border:1px solid;white-space:nowrap;
+  }
+  .pill.card{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.5);color:var(--gold-light)}
+  .pill.crypto{background:rgba(127,207,154,.12);border-color:rgba(127,207,154,.45);color:var(--ok)}
+  .pill.paid{background:rgba(127,207,154,.14);border-color:rgba(127,207,154,.5);color:var(--ok)}
+  .money{font-weight:800;color:#fff3cf;white-space:nowrap}
+  .truncate{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .empty{padding:3rem 1rem;text-align:center;color:var(--muted)}
+  .empty .big{font-size:2.4rem;margin-bottom:.6rem;opacity:.7}
+
+  /* modal */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:80;
+    display:grid;place-items:center;padding:1.2rem;animation:fade .25s ease both;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{
+    width:min(620px,100%);max-height:86vh;overflow-y:auto;
+    background:#15120c;border:1px solid var(--border);border-radius:22px;
+    padding:1.9rem 1.8rem;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .3s ease both;
+  }
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h3{
+    font-family:var(--font-head);color:var(--gold-light);letter-spacing:.08em;margin-bottom:.3rem;
+    display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  }
+  .modal .close{
+    background:none;border:1px solid var(--border-soft);color:var(--muted);border-radius:50%;
+    width:32px;height:32px;cursor:pointer;font-size:1rem;flex:0 0 auto;
+  }
+  .modal .close:hover{color:#fff;border-color:var(--gold)}
+  .modal .m-sub{color:var(--muted);font-size:.85rem;margin-bottom:1.2rem}
+  .m-row{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.9rem}
+  .m-row:last-child{border-bottom:none}
+  .m-row .k{color:var(--muted);flex:0 0 42%}
+  .m-row .v{text-align:right;font-weight:600;word-break:break-word}
+  .m-row .v.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:#f6e7b4}
+
+  .footnote{color:var(--muted);font-size:.78rem;text-align:center;margin:1.4rem 0 2.6rem;line-height:1.7}
+  .footnote a{color:var(--gold-light)}
+
+  @media (max-width:640px){
+    .toolbar input{min-width:100%}
+    .modal{padding:1.4rem 1.1rem}
+    .m-row{flex-direction:column;gap:.15rem}
+    .m-row .v{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= ADMIN GATE ================= -->
+<div class="gate" id="gate">
+  <div class="lock">🔐</div>
+  <h2 id="gateTitle">Admin Access</h2>
+  <p id="gateSub">Enter the admin password to view all payments received through the site.</p>
+
+  <div class="alert" id="gateAlert"></div>
+
+  <!-- first-time setup -->
+  <form id="setupForm" class="hidden" novalidate>
+    <div class="field">
+      <label for="newPass">Create admin password</label>
+      <input id="newPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="newPass2">Confirm password</label>
+      <input id="newPass2" type="password" placeholder="Repeat password" autocomplete="new-password">
+    </div>
+    <button type="submit" class="btn btn-gold" style="width:100%">Create &amp; Enter Dashboard</button>
+    <p class="hint">This password protects the payments dashboard on this device.</p>
+  </form>
+
+  <!-- login -->
+  <form id="loginForm" class="hidden" novalidate>
+    <div class="field">
+      <label for="adminPass">Admin password</label>
+      <input id="adminPass" type="password" placeholder="Your admin password" autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-gold" style="width:100%">Unlock Dashboard</button>
+    <p class="hint">Lost it? Clear your browser's site data to reset (demo protection).</p>
+  </form>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dash" class="hidden">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="admin.html">
+        <div class="brand-mark">A</div>
+        <div>
+          <h1>PAYMENTS ADMIN</h1>
+          <small>Amira Aldahab · Gifts for You</small>
+        </div>
+      </a>
+      <div class="top-actions">
+        <a class="btn btn-ghost btn-sm" href="index.html">← Back to site</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h2>All Payments</h2>
+      <p>Every gift-card and cryptocurrency payment submitted through the site, newest first.</p>
+    </div>
+
+    <!-- stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="k">Total payments</div>
+        <div class="v" id="stCount">0</div>
+        <div class="s" id="stCountSub">No payments yet</div>
+      </div>
+      <div class="stat">
+        <div class="k">Delivery fees collected</div>
+        <div class="v" id="stFees">$0</div>
+        <div class="s">Sum of all delivery charges</div>
+      </div>
+      <div class="stat">
+        <div class="k">Gift card payments</div>
+        <div class="v" id="stCards">0</div>
+        <div class="s" id="stCardsSub">0% of payments</div>
+      </div>
+      <div class="stat">
+        <div class="k">Crypto payments</div>
+        <div class="v" id="stCrypto">0</div>
+        <div class="s" id="stCryptoSub">0% of payments</div>
+      </div>
+    </div>
+
+    <!-- toolbar -->
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search reference, name, email, city, TX…">
+      <select id="filterMethod">
+        <option value="">All methods</option>
+        <option value="Gift Card">Gift Card</option>
+        <option value="Cryptocurrency">Cryptocurrency</option>
+      </select>
+      <select id="filterCountry">
+        <option value="">All countries</option>
+      </select>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm" id="exportBtn">⬇ Export CSV</button>
+      <button class="btn btn-danger btn-sm" id="clearBtn">Clear all</button>
+    </div>
+
+    <!-- table -->
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="ref">Reference <span class="arr">↕</span></th>
+              <th data-sort="created">Date <span class="arr">↕</span></th>
+              <th data-sort="name">Recipient <span class="arr">↕</span></th>
+              <th>Gift</th>
+              <th data-sort="country">Destination <span class="arr">↕</span></th>
+              <th data-sort="fee">Fee <span class="arr">↕</span></th>
+              <th data-sort="method">Payment <span class="arr">↕</span></th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="emptyState">
+        <div class="big">🪙</div>
+        <div id="emptyMsg">No payments found yet. Payments appear here as soon as someone completes checkout on the site.</div>
+      </div>
+    </div>
+
+    <p class="footnote">
+      Payments are recorded from this browser while testing the demo site.<br>
+      For live multi-user data, connect the site to a shared backend database.
+      · <a href="index.html">Go to the giveaway site</a>
+    </p>
+  </main>
+</div>
+
+<!-- ================= DETAIL MODAL ================= -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>
+      <span id="mRef">AA-000000</span>
+      <button class="close" id="mClose" aria-label="Close">✕</button>
+    </h3>
+    <div class="m-sub" id="mDate">—</div>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function $(s, r){ return (r||document).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  function money(n){ return "$" + Math.round(n||0).toLocaleString("en-US"); }
+  function load(k, f){ try{ var v = JSON.parse(localStorage.getItem(k)); return v==null?f:v; }catch(e){ return f; } }
+  function save(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function showAlert(el, msg, info){
+    el.textContent = msg;
+    el.className = "alert show" + (info ? " info" : "");
+  }
+  function hideAlert(el){ el.className = "alert"; }
+  function escapeHtml(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
+    });
+  }
+  function hash(str){
+    var h = 5381;
+    for(var i=0;i<str.length;i++){ h = (((h<<5)+h) ^ str.charCodeAt(i)) >>> 0; }
+    return h.toString(16);
+  }
+
+  var COUNTRY_NAMES = { US:"United States", CA:"Canada", MX:"Mexico", BR:"Brazil", OTHER:"Another part of the world" };
+
+  /* ---------------- gate ---------------- */
+  var sessionKey = "amira_admin_session";
+  var passKey = "amira_admin_pass";
+
+  function showGate(mode){
+    $("#gate").classList.remove("hidden");
+    $("#dash").classList.add("hidden");
+    hideAlert($("#gateAlert"));
+
+    var setup = mode === "setup";
+    $("#setupForm").classList.toggle("hidden", !setup);
+    $("#loginForm").classList.toggle("hidden", setup);
+    $("#gateTitle").textContent = setup ? "Set Up Admin" : "Admin Access";
+    $("#gateSub").textContent = setup
+      ? "Create a password to protect your payments dashboard."
+      : "Enter the admin password to view all payments received through the site.";
+  }
+
+  function showDash(){
+    $("#gate").classList.add("hidden");
+    $("#dash").classList.remove("hidden");
+    refresh();
+  }
+
+  $("#setupForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = $("#gateAlert");
+    hideAlert(a);
+    var p1 = $("#newPass").value, p2 = $("#newPass2").value;
+    if(p1.length < 6) return showAlert(a, "Password must be at least 6 characters.");
+    if(p1 !== p2) return showAlert(a, "Passwords do not match.");
+    save(passKey, hash(p1));
+    localStorage.setItem(sessionKey, "1");
+    this.reset();
+    showDash();
+  });
+
+  $("#loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var a = $("#gateAlert");
+    hideAlert(a);
+    var p = $("#adminPass").value;
+    if(!p) return showAlert(a, "Please enter the admin password.");
+    if(hash(p) !== localStorage.getItem(passKey)){
+      return showAlert(a, "Incorrect password. Try again.");
+    }
+    localStorage.setItem(sessionKey, "1");
+    this.reset();
+    showDash();
+  });
+
+  $("#logoutBtn").addEventListener("click", function(){
+    localStorage.removeItem(sessionKey);
+    showGate(localStorage.getItem(passKey) ? "login" : "setup");
+  });
+
+  /* ---------------- data ---------------- */
+  var sortKey = "created", sortDir = -1; // -1 desc
+
+  function allOrders(){ return load("amira_orders", []); }
+
+  function giftLabel(o){
+    return o.giftType === "money"
+      ? "Money · " + money(o.moneyAmount)
+      : "Gold · " + (o.goldBars||0) + " bars";
+  }
+
+  function methodOf(o){ return (o.payment && o.payment.method) || "—"; }
+  function detailOf(o){ return (o.payment && o.payment.detail) || "—"; }
+  function countryOf(o){ return (o.shipping && o.shipping.country) || ""; }
+
+  function filtered(){
+    var q = $("#search").value.trim().toLowerCase();
+    var m = $("#filterMethod").value;
+    var c = $("#filterCountry").value;
+
+    var list = allOrders().filter(function(o){
+      if(m && methodOf(o) !== m) return false;
+      if(c && countryOf(o) !== c) return false;
+      if(!q) return true;
+      var hay = [
+        o.ref, o.user, o.giftType,
+        o.shipping && o.shipping.name, o.shipping && o.shipping.email,
+        o.shipping && o.shipping.city, o.shipping && o.shipping.state,
+        methodOf(o), detailOf(o), o.payment && o.payment.status
+      ].join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    list.sort(function(a,b){
+      var va, vb;
+      switch(sortKey){
+        case "ref": va=a.ref||""; vb=b.ref||""; break;
+        case "name": va=(a.shipping&&a.shipping.name)||""; vb=(b.shipping&&b.shipping.name)||""; break;
+        case "country": va=countryOf(a); vb=countryOf(b); break;
+        case "fee": va=a.fee||0; vb=b.fee||0; break;
+        case "method": va=methodOf(a); vb=methodOf(b); break;
+        default: va=a.created||""; vb=b.created||"";
+      }
+      if(va < vb) return -1*sortDir;
+      if(va > vb) return 1*sortDir;
+      return 0;
+    });
+    return list;
+  }
+
+  /* ---------------- render ---------------- */
+  function refresh(){
+    var all = allOrders();
+
+    // stats
+    var fees = 0, cards = 0, crypto = 0;
+    all.forEach(function(o){
+      fees += o.fee || 0;
+      if(methodOf(o) === "Gift Card") cards++;
+      else if(methodOf(o) === "Cryptocurrency") crypto++;
+    });
+    var n = all.length;
+    $("#stCount").textContent = n;
+    $("#stCountSub").textContent = n === 0 ? "No payments yet" : (n === 1 ? "1 payment received" : n + " payments received");
+    $("#stFees").textContent = money(fees);
+    $("#stCards").textContent = cards;
+    $("#stCrypto").textContent = crypto;
+    var pct = function(x){ return n ? Math.round(x/n*100) + "% of payments" : "0% of payments"; };
+    $("#stCardsSub").textContent = pct(cards);
+    $("#stCryptoSub").textContent = pct(crypto);
+
+    // country filter options (keep selection)
+    var sel = $("#filterCountry");
+    var keep = sel.value;
+    var countries = {};
+    all.forEach(function(o){ var c = countryOf(o); if(c) countries[c] = true; });
+    sel.innerHTML = '<option value="">All countries</option>' +
+      Object.keys(countries).sort().map(function(c){
+        return '<option value="'+escapeHtml(c)+'">'+escapeHtml(COUNTRY_NAMES[c]||c)+'</option>';
+      }).join("");
+    sel.value = keep;
+
+    renderRows();
+  }
+
+  function renderRows(){
+    var list = filtered();
+    var tbody = $("#rows");
+    var empty = $("#emptyState");
+
+    if(list.length === 0){
+      tbody.innerHTML = "";
+      empty.classList.remove("hidden");
+      $("#emptyMsg").textContent = allOrders().length === 0
+        ? "No payments found yet. Payments appear here as soon as someone completes checkout on the site."
+        : "No payments match your current filters.";
+      return;
+    }
+    empty.classList.add("hidden");
+
+    tbody.innerHTML = list.map(function(o, i){
+      var s = o.shipping || {};
+      var method = methodOf(o);
+      var pillCls = method === "Cryptocurrency" ? "crypto" : "card";
+      var date = o.created ? new Date(o.created).toLocaleString() : "—";
+      return '<tr data-i="' + i + '">' +
+        '<td><span class="ref">' + escapeHtml(o.ref||"—") + '</span></td>' +
+        '<td>' + escapeHtml(date) + '</td>' +
+        '<td>' + escapeHtml(s.name||"—") + '<span class="sub">' + escapeHtml(o.user||s.email||"") + '</span></td>' +
+        '<td>' + escapeHtml(giftLabel(o)) + '</td>' +
+        '<td>' + escapeHtml(COUNTRY_NAMES[s.country]||s.country||"—") + '<span class="sub">' + escapeHtml(s.city||"") + '</span></td>' +
+        '<td><span class="money">' + money(o.fee) + '</span></td>' +
+        '<td><span class="pill ' + pillCls + '">' + escapeHtml(method) + '</span>' +
+            '<span class="sub"><span class="truncate" title="' + escapeHtml(detailOf(o)) + '">' + escapeHtml(detailOf(o)) + '</span></span></td>' +
+        '<td><span class="pill paid">' + escapeHtml((o.payment && o.payment.status) || "Paid") + '</span></td>' +
+      '</tr>';
+    }).join("");
+
+    $$("#rows tr").forEach(function(tr){
+      tr.addEventListener("click", function(){
+        openModal(list[parseInt(tr.getAttribute("data-i"),10)]);
+      });
+    });
+  }
+
+  /* ---------------- modal ---------------- */
+  function openModal(o){
+    if(!o) return;
+    var s = o.shipping || {};
+    var p = o.payment || {};
+    $("#mRef").textContent = o.ref || "—";
+    $("#mDate").textContent = o.created ? new Date(o.created).toLocaleString() : "—";
+
+    var rows = [
+      ["Recipient", escapeHtml(s.name||"—")],
+      ["Email", escapeHtml(s.email||o.user||"—")],
+      ["Phone", escapeHtml(s.phone||"—")],
+      ["Gift", escapeHtml(giftLabel(o))],
+      ["Gift value", o.giftType === "money" ? money(o.moneyAmount) : (o.goldBars||0) + " gold bars"],
+      ["Address", escapeHtml([s.address, s.city, s.state, s.zip].filter(Boolean).join(", ") || "—")],
+      ["Country", escapeHtml(COUNTRY_NAMES[s.country]||s.country||"—")],
+      ["Notes", escapeHtml(s.notes||"—")],
+      ["Delivery fee", money(o.fee)],
+      ["Payment method", escapeHtml(p.method||"—")],
+      ["Payment detail", '<span class="mono">' + escapeHtml(p.detail||"—") + '</span>', true],
+      ["Status", escapeHtml(p.status||"Paid")],
+      ["Amount paid", money(p.amount != null ? p.amount : o.fee)]
+    ];
+
+    $("#mBody").innerHTML = rows.map(function(r){
+      return '<div class="m-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>';
+    }).join("");
+
+    $("#modalOverlay").classList.remove("hidden");
+  }
+
+  function closeModal(){ $("#modalOverlay").classList.add("hidden"); }
+  $("#mClose").addEventListener("click", closeModal);
+  $("#modalOverlay").addEventListener("click", function(e){
+    if(e.target === this) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeModal();
+  });
+
+  /* ---------------- toolbar ---------------- */
+  $("#search").addEventListener("input", renderRows);
+  $("#filterMethod").addEventListener("change", renderRows);
+  $("#filterCountry").addEventListener("change", renderRows);
+
+  $$("thead th[data-sort]").forEach(function(th){
+    th.addEventListener("click", function(){
+      var k = th.getAttribute("data-sort");
+      if(sortKey === k){ sortDir *= -1; }
+      else { sortKey = k; sortDir = (k === "created" || k === "fee") ? -1 : 1; }
+      $$("thead th .arr").forEach(function(a){ a.textContent = "↕"; });
+      $(".arr", th).textContent = sortDir === 1 ? "↑" : "↓";
+      renderRows();
+    });
+  });
+
+  $("#exportBtn").addEventListener("click", function(){
+    var list = filtered();
+    if(!list.length){ alert("Nothing to export with the current filters."); return; }
+    var head = ["Reference","Date","Recipient","Email","Gift","Gift Value","Country","City","Address","Fee","Payment Method","Payment Detail","Status"];
+    var esc = function(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; };
+    var lines = [head.map(esc).join(",")];
+    list.forEach(function(o){
+      var s = o.shipping || {}, p = o.payment || {};
+      lines.push([
+        o.ref, o.created, s.name, s.email,
+        o.giftType, o.giftType==="money"?o.moneyAmount:(o.goldBars||0),
+        COUNTRY_NAMES[s.country]||s.country, s.city,
+        [s.address,s.state,s.zip].filter(Boolean).join(" "),
+        o.fee, p.method, p.detail, p.status||"Paid"
+      ].map(esc).join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type:"text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "amira-payments-" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  });
+
+  $("#clearBtn").addEventListener("click", function(){
+    if(!allOrders().length){ alert("No payments to clear."); return; }
+    if(confirm("Delete ALL payment records? This cannot be undone.")){
+      save("amira_orders", []);
+      refresh();
+    }
+  });
+
+  /* ---------------- boot ---------------- */
+  if(localStorage.getItem(sessionKey) === "1"){
+    showDash();
+  } else {
+    showGate(localStorage.getItem(passKey) ? "login" : "setup");
+  }
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
