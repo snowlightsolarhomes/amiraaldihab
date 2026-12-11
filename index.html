@@ -317,6 +317,28 @@
     color:var(--gold);font-weight:700;
   }
 
+  /* ---------- Country bar & currency ---------- */
+  .country-bar{
+    display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:center;
+    margin:1.7rem auto 0;max-width:600px;
+    background:var(--panel);border:1px solid var(--border-soft);
+    border-radius:999px;padding:.6rem 1.1rem;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .country-label{font-size:.86rem;color:var(--muted);letter-spacing:.03em}
+  .country-select{
+    flex:1;min-width:230px;
+    background:rgba(0,0,0,.35);border:1px solid var(--border-soft);color:var(--gold-light);
+    border-radius:999px;padding:.55rem 1.7rem .55rem 1rem;font-size:.92rem;font-weight:600;
+    font-family:var(--font-body);cursor:pointer;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4af37' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right .8rem center;
+    transition:.2s;
+  }
+  .country-select:hover,.country-select:focus{outline:none;border-color:var(--gold);background-color:rgba(0,0,0,.55)}
+  .country-select option{background:#17130c;color:#f3eee2;font-weight:400}
+  .usd-sub{text-align:center;font-size:.87rem;color:var(--muted);margin-top:.4rem;letter-spacing:.06em}
+
   /* ---------- Photo gallery ---------- */
   .gallery-block{max-width:960px;margin:3.4rem auto 0}
   .gallery-title{
@@ -626,6 +648,31 @@
     .crypto-meta{flex-direction:column;gap:.55rem}
   }
 
+  /* ---------- WhatsApp support ---------- */
+  .wa-float{
+    position:fixed;left:20px;bottom:20px;z-index:60;
+    display:flex;align-items:center;gap:.55rem;
+    background:#25d366;color:#fff;border-radius:999px;
+    padding:.62rem .7rem;
+    box-shadow:0 10px 30px rgba(37,211,102,.42), 0 4px 12px rgba(0,0,0,.3);
+    transition:.25s ease;text-decoration:none;border:1px solid rgba(255,255,255,.25);
+  }
+  .wa-float svg{width:28px;height:28px;fill:#fff;display:block;flex:0 0 auto}
+  .wa-float .wa-text{
+    display:flex;flex-direction:column;line-height:1.15;text-align:left;
+  }
+  .wa-float .wa-text b{font-size:.86rem;letter-spacing:.02em}
+  .wa-float .wa-text small{font-size:.68rem;opacity:.9;font-weight:400}
+  .wa-float:hover{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:0 18px 40px rgba(37,211,102,.55), 0 6px 16px rgba(0,0,0,.35);
+    background:#20bd5a;
+  }
+  @media (max-width:560px){
+    .wa-float{left:14px;bottom:14px;padding:.55rem}
+    .wa-float .wa-text{display:none}
+  }
+
   /* ---------- Footer ---------- */
   .site-footer{
     border-top:1px solid var(--border-soft);
@@ -684,6 +731,11 @@
     <h2 class="page-title">Choose Your Gift</h2>
     <p class="page-sub">Select the gift you would like to receive — cash money or physical gold bars — then we'll arrange delivery to your address.</p>
     <div class="divider">◆ ◆ ◆</div>
+
+    <div class="country-bar">
+      <span class="country-label">🌍 Your country — prices shown in your currency</span>
+      <select id="homeCountry" class="country-select" aria-label="Select your country"></select>
+    </div>
 
     <div class="gift-grid">
       <div class="gift-card" id="cardMoney" role="button" tabindex="0">
@@ -757,12 +809,13 @@
   <!-- ================= MONEY ================= -->
   <section class="view hidden" id="view-money">
     <h2 class="page-title">Money Gift</h2>
-    <p class="page-sub">Scroll to the exact amount you want. Range: <b style="color:#f4e3a1">$20,000 – $700,000</b></p>
+    <p class="page-sub">Scroll to the exact amount you want — shown in your country's currency. Range: <b style="color:#f4e3a1">$20,000 – $700,000 USD</b></p>
 
     <div class="choice-panel">
       <div class="amount-display">
         <div class="label">Your selected amount</div>
         <div class="value" id="moneyDisplay">$100,000</div>
+        <div class="usd-sub hidden" id="moneyUsdSub"></div>
       </div>
 
       <input type="range" id="moneySlider" min="20000" max="700000" step="1000" value="100000" aria-label="Money amount">
@@ -779,7 +832,7 @@
 
       <div class="exact-row">
         <div class="field">
-          <label for="moneyInput">Or type the exact amount ($20,000 – $700,000)</label>
+          <label for="moneyInput">Or type the exact amount in your currency</label>
           <input id="moneyInput" type="text" inputmode="numeric" value="100,000" placeholder="e.g. 150000">
         </div>
       </div>
@@ -854,11 +907,6 @@
           <label for="shCountry">Country *</label>
           <select id="shCountry" required>
             <option value="">Select destination…</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="MX">Mexico</option>
-            <option value="BR">Brazil</option>
-            <option value="OTHER">Another part of the world</option>
           </select>
         </div>
       </div>
@@ -890,7 +938,7 @@
         </div>
       </div>
 
-      <p class="section-note">Your delivery charge appears on the next screen, based on the country selected above.</p>
+      <p class="section-note">Your flat $250 delivery charge appears on the next screen, displayed in your country's currency.</p>
 
       <div class="panel-actions" style="margin-top:1.5rem">
         <button type="button" class="btn btn-ghost" id="shipBack">← Back</button>
@@ -1059,6 +1107,9 @@
   <div class="wrap">
     <div class="fname">AMIRA ALDAHAB · GIFTS FOR YOU</div>
     <div>© 2026 Amira Aldahab Gifts for You. All rights reserved.</div>
+    <div style="margin-top:.45rem">
+      <a href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" style="color:#7fcf9a;text-decoration:none;font-weight:600;letter-spacing:.03em">💬 WhatsApp Support: +44 7460 033935</a>
+    </div>
   </div>
 </footer>
 
@@ -1067,14 +1118,92 @@
   "use strict";
 
   /* ---------------- constants ---------------- */
-  var COUNTRY_NAMES = {
-    US: "United States",
-    CA: "Canada",
-    MX: "Mexico",
-    BR: "Brazil",
-    OTHER: "Another part of the world"
-  };
-  var DELIVERY_FEES = { US:1000, CA:500, MX:500, BR:200, OTHER:100 };
+  /* ---- all countries: [iso, name, currency, approximate rate per 1 USD] ---- */
+  var COUNTRIES = [
+["AF","Afghanistan","AFN",69.5],["AL","Albania","ALL",91.5],["DZ","Algeria","DZD",133.5],
+["AD","Andorra","EUR",0.92],["AO","Angola","AOA",910],["AG","Antigua and Barbuda","XCD",2.7],
+["AR","Argentina","ARS",1150],["AM","Armenia","AMD",387],["AU","Australia","AUD",1.52],
+["AT","Austria","EUR",0.92],["AZ","Azerbaijan","AZN",1.7],["BS","Bahamas","BSD",1.0],
+["BH","Bahrain","BHD",0.376],["BD","Bangladesh","BDT",122.5],["BB","Barbados","BBD",2.0],
+["BY","Belarus","BYN",3.22],["BE","Belgium","EUR",0.92],["BZ","Belize","BZD",2.01],
+["BJ","Benin","XOF",600],["BT","Bhutan","BTN",88],["BO","Bolivia","BOB",6.91],
+["BA","Bosnia and Herzegovina","BAM",1.8],["BW","Botswana","BWP",13.3],["BR","Brazil","BRL",5.45],
+["BN","Brunei","BND",1.3],["BG","Bulgaria","BGN",1.8],["BF","Burkina Faso","XOF",600],
+["BI","Burundi","BIF",2900],["CV","Cabo Verde","CVE",101],["KH","Cambodia","KHR",4050],
+["CM","Cameroon","XAF",600],["CA","Canada","CAD",1.37],["CF","Central African Republic","XAF",600],
+["TD","Chad","XAF",600],["CL","Chile","CLP",950],["CN","China","CNY",7.18],
+["CO","Colombia","COP",4150],["KM","Comoros","KMF",455],["CG","Republic of the Congo","XAF",600],
+["CD","DR Congo","CDF",2850],["CR","Costa Rica","CRC",510],["CI","Côte d'Ivoire","XOF",600],
+["HR","Croatia","EUR",0.92],["CU","Cuba","CUP",100],["CY","Cyprus","EUR",0.92],
+["CZ","Czechia","CZK",23.5],["DK","Denmark","DKK",6.9],["DJ","Djibouti","DJF",177],
+["DM","Dominica","XCD",2.7],["DO","Dominican Republic","DOP",60.5],["EC","Ecuador","USD",1.0],
+["EG","Egypt","EGP",48.5],["SV","El Salvador","USD",1.0],["GQ","Equatorial Guinea","XAF",600],
+["ER","Eritrea","ERN",15],["EE","Estonia","EUR",0.92],["SZ","Eswatini","SZL",17.5],
+["ET","Ethiopia","ETB",131],["FJ","Fiji","FJD",2.25],["FI","Finland","EUR",0.92],
+["FR","France","EUR",0.92],["GA","Gabon","XAF",600],["GM","Gambia","GMD",70.5],
+["GE","Georgia","GEL",2.72],["DE","Germany","EUR",0.92],["GH","Ghana","GHS",15.5],
+["GR","Greece","EUR",0.92],["GD","Grenada","XCD",2.7],["GT","Guatemala","GTQ",7.72],
+["GN","Guinea","GNF",8600],["GW","Guinea-Bissau","XOF",600],["GY","Guyana","GYD",210],
+["HT","Haiti","HTG",131],["HN","Honduras","HNL",24.8],["HU","Hungary","HUF",371],
+["IS","Iceland","ISK",135],["IN","India","INR",88.5],["ID","Indonesia","IDR",16300],
+["IR","Iran","IRR",42000],["IQ","Iraq","IQD",1310],["IE","Ireland","EUR",0.92],
+["IL","Israel","ILS",3.62],["IT","Italy","EUR",0.92],["JM","Jamaica","JMD",158],
+["JP","Japan","JPY",152],["JO","Jordan","JOD",0.709],["KZ","Kazakhstan","KZT",520],
+["KE","Kenya","KES",129.5],["KI","Kiribati","AUD",1.52],["XK","Kosovo","EUR",0.92],
+["KW","Kuwait","KWD",0.306],["KG","Kyrgyzstan","KGS",87],["LA","Laos","LAK",21500],
+["LV","Latvia","EUR",0.92],["LB","Lebanon","LBP",89000],["LS","Lesotho","LSL",17.5],
+["LR","Liberia","LRD",195],["LY","Libya","LYD",4.85],["LI","Liechtenstein","EUR",0.92],
+["LT","Lithuania","EUR",0.92],["LU","Luxembourg","EUR",0.92],["MG","Madagascar","MGF",4500],
+["MW","Malawi","MWK",1730],["MY","Malaysia","MYR",4.25],["MV","Maldives","MVR",15.4],
+["ML","Mali","XOF",600],["MT","Malta","EUR",0.92],["MH","Marshall Islands","USD",1.0],
+["MR","Mauritania","MRU",39.5],["MU","Mauritius","MUR",46],["MX","Mexico","MXN",18.5],
+["FM","Micronesia","USD",1.0],["MD","Moldova","MDL",17.6],["MC","Monaco","EUR",0.92],
+["MN","Mongolia","MNT",3450],["ME","Montenegro","EUR",0.92],["MA","Morocco","MAD",9.9],
+["MZ","Mozambique","MZN",63.5],["MM","Myanmar","MMK",2100],["NA","Namibia","NAD",17.5],
+["NR","Nauru","AUD",1.52],["NP","Nepal","NPR",141],["NL","Netherlands","EUR",0.92],
+["NZ","New Zealand","NZD",1.68],["NI","Nicaragua","NIO",36.8],["NE","Niger","XOF",600],
+["NG","Nigeria","NGN",1560],["KP","North Korea","KPW",900],["MK","North Macedonia","MKD",57],
+["NO","Norway","NOK",10.7],["OM","Oman","OMR",0.385],["PK","Pakistan","PKR",278],
+["PW","Palau","USD",1.0],["PS","Palestine","ILS",3.62],["PA","Panama","PAB",1.0],
+["PG","Papua New Guinea","PGK",4.1],["PY","Paraguay","PYG",7400],["PE","Peru","PEN",3.75],
+["PH","Philippines","PHP",58],["PL","Poland","PLN",4.0],["PT","Portugal","EUR",0.92],
+["QA","Qatar","QAR",3.64],["RO","Romania","RON",4.62],["RU","Russia","RUB",95],
+["RW","Rwanda","RWF",1450],["KN","Saint Kitts and Nevis","XCD",2.7],["LC","Saint Lucia","XCD",2.7],
+["VC","Saint Vincent and the Grenadines","XCD",2.7],["WS","Samoa","WSD",2.72],
+["SM","San Marino","EUR",0.92],["ST","São Tomé and Príncipe","STN",22.6],
+["SA","Saudi Arabia","SAR",3.75],["SN","Senegal","XOF",600],["RS","Serbia","RSD",107],
+["SC","Seychelles","SCR",13.6],["SL","Sierra Leone","SLE",22.5],["SG","Singapore","SGD",1.34],
+["SK","Slovakia","EUR",0.92],["SI","Slovenia","EUR",0.92],["SB","Solomon Islands","SBD",8.4],
+["SO","Somalia","SOS",571],["ZA","South Africa","ZAR",17.5],["KR","South Korea","KRW",1380],
+["SS","South Sudan","SSP",4500],["ES","Spain","EUR",0.92],["LK","Sri Lanka","LKR",301],
+["SD","Sudan","SDG",605],["SR","Suriname","SRD",35],["SE","Sweden","SEK",10.6],
+["CH","Switzerland","CHF",0.88],["SY","Syria","SYP",13000],["TW","Taiwan","TWD",32.2],
+["TJ","Tajikistan","TJS",9.1],["TZ","Tanzania","TZS",2700],["TH","Thailand","THB",34],
+["TL","Timor-Leste","USD",1.0],["TG","Togo","XOF",600],["TO","Tonga","TOP",2.4],
+["TT","Trinidad and Tobago","TTD",6.8],["TN","Tunisia","TND",3.1],["TR","Türkiye","TRY",36],
+["TM","Turkmenistan","TMT",3.5],["TV","Tuvalu","AUD",1.52],["UG","Uganda","UGX",3650],
+["UA","Ukraine","UAH",41.5],["AE","United Arab Emirates","AED",3.67],
+["GB","United Kingdom","GBP",0.79],["US","United States","USD",1.0],["UY","Uruguay","UYU",40],
+["UZ","Uzbekistan","UZS",12700],["VU","Vanuatu","VUV",119],["VA","Vatican City","EUR",0.92],
+["VE","Venezuela","VES",60],["VN","Vietnam","VND",25500],["YE","Yemen","YER",250],
+["ZM","Zambia","ZMW",28],["ZW","Zimbabwe","ZWL",26]
+  ];
+  var C_BY_ISO = {};
+  COUNTRIES.forEach(function(c){ C_BY_ISO[c[0]] = c; });
+
+  function countryName(iso){ var c = C_BY_ISO[iso]; return c ? c[1] : (iso || "—"); }
+  function curInfo(){ return C_BY_ISO[state.country] || C_BY_ISO["US"]; }
+  function rateOf(){ return curInfo()[3]; }
+  function curCode(){ return curInfo()[2]; }
+  function fmtLocal(usd){
+    var c = curInfo();
+    try{
+      return new Intl.NumberFormat(undefined, { style:"currency", currency:c[2], maximumFractionDigits:0 }).format(usd * c[3]);
+    }catch(e){
+      return Math.round(usd * c[3]).toLocaleString("en-US") + " " + c[2];
+    }
+  }
+
   var MONEY_MIN = 20000, MONEY_MAX = 700000;
   var GOLD_MIN = 5, GOLD_MAX = 20;
   var STEP_OF = { home:1, money:1, gold:1, shipping:2, delivery:3, payment:4, success:5 };
@@ -1102,7 +1231,8 @@
     moneyAmount: 100000,
     goldBars: 5,
     shipping: null,
-    fee: 0
+    fee: 0,
+    country: "US"
   };
 
   var users = load("amira_users", []);
@@ -1226,13 +1356,30 @@
     state.moneyAmount = v;
 
     if(source !== "slider") moneySlider.value = v;
-    if(source !== "input") moneyInput.value = v.toLocaleString("en-US");
+    if(source !== "input") moneyInput.value = fmtLocal(v);
+    moneyInput.placeholder = fmtLocal(MONEY_MIN);
 
-    moneyDisplay.textContent = money(v);
+    moneyDisplay.textContent = fmtLocal(v);
+    var sub = $("#moneyUsdSub");
+    if(sub){
+      if(curCode() === "USD"){
+        sub.classList.add("hidden");
+      } else {
+        sub.classList.remove("hidden");
+        sub.textContent = "≈ " + money(v) + " USD";
+      }
+    }
+    var meta = $$("#view-money .range-meta span");
+    if(meta.length === 2){
+      meta[0].textContent = fmtLocal(MONEY_MIN);
+      meta[1].textContent = fmtLocal(MONEY_MAX);
+    }
     updateRangeFill(moneySlider);
 
     $$("#moneyChips .chip").forEach(function(c){
-      c.classList.toggle("active", parseInt(c.getAttribute("data-amt"),10) === v);
+      var amt = parseInt(c.getAttribute("data-amt"),10);
+      c.classList.toggle("active", amt === v);
+      c.textContent = fmtLocal(amt);
     });
   }
 
@@ -1243,7 +1390,9 @@
   moneyInput.addEventListener("input", function(){
     var raw = digits(this.value);
     if(raw === "") return;
-    setMoney(parseInt(raw,10), "input");
+    var localVal = parseInt(raw,10);
+    var usd = Math.round(localVal / rateOf() / 100) * 100;
+    setMoney(usd, "input");
   });
   moneyInput.addEventListener("focus", function(){
     this.value = digits(this.value);
@@ -1316,11 +1465,32 @@
     openShipping();
   });
 
+  /* ---------------- country selectors ---------------- */
+  function fillCountrySelect(sel, blankLabel){
+    var list = COUNTRIES.slice().sort(function(a,b){ return a[1].localeCompare(b[1]); });
+    var html = blankLabel ? '<option value="">' + blankLabel + '</option>' : "";
+    for(var i=0;i<list.length;i++){
+      html += '<option value="' + list[i][0] + '">' + list[i][1] + '</option>';
+    }
+    sel.innerHTML = html;
+  }
+
+  function setCountry(iso){
+    if(!C_BY_ISO[iso]) return;
+    state.country = iso;
+    var home = $("#homeCountry"); if(home) home.value = iso;
+    var ship = $("#shCountry"); if(ship) ship.value = iso;
+    setMoney(state.moneyAmount);
+  }
+
+  $("#homeCountry").addEventListener("change", function(){ setCountry(this.value); });
+  $("#shCountry").addEventListener("change", function(){ setCountry(this.value); });
+
   /* ---------------- shipping ---------------- */
   function giftSummaryPills(){
     var pills = [];
     if(state.giftType === "money"){
-      pills.push('<span class="pill">💵 Money gift · <b>' + money(state.moneyAmount) + '</b></span>');
+      pills.push('<span class="pill">💵 Money gift · <b>' + fmtLocal(state.moneyAmount) + '</b></span>');
     } else if(state.giftType === "gold"){
       pills.push('<span class="pill">🪙 Gold delivery · <b>' + state.goldBars + ' gold bars</b></span>');
     }
@@ -1333,6 +1503,7 @@
 
   function openShipping(){
     renderShipSummary();
+    $("#shCountry").value = state.country;
     var user = currentUser();
     if(user){
       if(!$("#shName").value) $("#shName").value = user.name;
@@ -1373,46 +1544,38 @@
     if(!fields.zip) return showAlert(alertEl, "Please enter the postal / ZIP code.");
 
     state.shipping = fields;
+    setCountry(fields.country);
     openDelivery();
   });
 
   /* ---------------- delivery charge ---------------- */
   function openDelivery(){
     var s = state.shipping;
-    var fee = DELIVERY_FEES[s.country];
+    var fee = 250; // flat delivery charge for every country (USD)
     state.fee = fee;
 
-    var countryName = COUNTRY_NAMES[s.country];
-    $("#delCountry").textContent = countryName;
-    $("#delFee").textContent = money(fee);
+    var dest = countryName(s.country);
+    $("#delCountry").textContent = dest;
+    $("#delFee").textContent = fmtLocal(fee);
+    $("#delFeeNote").textContent = "Flat delivery charge — " + money(fee) + " USD, displayed in " + curInfo()[2] + ".";
 
-    var notes = {
-      US: "Flat rate for deliveries to the United States.",
-      CA: "Flat rate for deliveries to Canada.",
-      MX: "Flat rate for deliveries to Mexico.",
-      BR: "Flat rate for deliveries to Brazil.",
-      OTHER: "Flat rate for deliveries to any other part of the world."
-    };
-    $("#delFeeNote").textContent = notes[s.country];
-
-    // summary
     var giftValue;
     if(state.giftType === "money"){
       $("#sumGiftType").textContent = "Money gift";
       giftValue = state.moneyAmount;
-      $("#sumGiftValue").textContent = money(giftValue);
+      $("#sumGiftValue").textContent = fmtLocal(giftValue);
     } else {
       $("#sumGiftType").textContent = "Gold delivery";
       giftValue = 0;
       $("#sumGiftValue").textContent = state.goldBars + " gold bars";
     }
 
-    $("#sumAddress").textContent = s.address + ", " + s.city + ", " + s.state + " " + s.zip + ", " + countryName;
+    $("#sumAddress").textContent = s.address + ", " + s.city + ", " + s.state + " " + s.zip + ", " + dest;
     $("#sumRecipient").textContent = s.name + " · " + s.email;
-    $("#sumFee").textContent = money(fee);
+    $("#sumFee").textContent = fmtLocal(fee);
 
     var total = giftValue + fee;
-    $("#sumTotal").textContent = state.giftType === "money" ? money(total) : money(fee) + " delivery";
+    $("#sumTotal").textContent = state.giftType === "money" ? fmtLocal(total) : fmtLocal(fee) + " delivery";
 
     showView("delivery");
   }
@@ -1433,10 +1596,10 @@
 
   function openPayment(){
     var fee = state.fee;
-    $("#payAmount").textContent = money(fee);
-    $("#payCountryLine").textContent = "Delivery to " + COUNTRY_NAMES[state.shipping.country];
-    $("#payCardBtn").textContent = "Pay " + money(fee) + " with Gift Card";
-    $("#cryptoAmount").textContent = money(fee) + " USD equivalent";
+    $("#payAmount").textContent = fmtLocal(fee);
+    $("#payCountryLine").textContent = "Delivery to " + countryName(state.shipping.country);
+    $("#payCardBtn").textContent = "Pay " + fmtLocal(fee) + " with Gift Card";
+    $("#cryptoAmount").textContent = money(fee) + " USD equivalent (≈ " + fmtLocal(fee) + ")";
     hideAlert($("#cardAlert"));
     hideAlert($("#cryptoAlert"));
     setPayMethod("card");
@@ -1552,10 +1715,10 @@
   function finishSuccess(ref, payment, when){
     $("#successRef").textContent = ref;
     $("#okGift").textContent = state.giftType === "money"
-      ? "Money gift · " + money(state.moneyAmount)
+      ? "Money gift · " + fmtLocal(state.moneyAmount)
       : "Gold delivery · " + state.goldBars + " gold bars";
-    $("#okDest").textContent = COUNTRY_NAMES[state.shipping.country] + " — " + state.shipping.city;
-    $("#okFee").textContent = money(state.fee);
+    $("#okDest").textContent = countryName(state.shipping.country) + " — " + state.shipping.city;
+    $("#okFee").textContent = fmtLocal(state.fee);
     $("#okPay").textContent = payment.method + " · " + payment.detail + " · Paid ✓";
     $("#okDate").textContent = (when ? new Date(when) : new Date()).toLocaleString();
     showView("success");
@@ -1569,6 +1732,8 @@
       goldBars: state.giftType === "gold" ? state.goldBars : null,
       shipping: state.shipping,
       fee: state.fee,
+      currency: curCode(),
+      feeLocal: Math.round(state.fee * rateOf()),
       payment: payment
     };
 
@@ -1613,6 +1778,10 @@
   }
 
   /* ---------------- boot (no sign-up — straight to gift selection) ---------------- */
+  fillCountrySelect($("#homeCountry"), null);
+  fillCountrySelect($("#shCountry"), "Select destination…");
+  $("#homeCountry").value = state.country;
+  $("#shCountry").value = state.country;
   setMoney(100000);
   setGold(5);
   setCrypto("BTC");
@@ -1623,6 +1792,11 @@
     .catch(function(){ serverMode = false; goHome(); });
 })();
 </script>
+<!-- WhatsApp Support -->
+<a class="wa-float" href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="WhatsApp Support: +44 7460 033935">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>
+  <span class="wa-text"><b>WhatsApp Support</b><small>+44 7460 033935</small></span>
+</a>
 <!--Start of Tawk.to Script-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
@@ -1711,6 +1885,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68574f0bc50c3e3',t:'MTc5NzAwMjI1Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68574f0bc50c3e3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68641b41acb83e1',t:'MTc5NzAxMDY0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68641b41acb83e1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
