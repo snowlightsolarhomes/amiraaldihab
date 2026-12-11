@@ -101,6 +101,35 @@
   .user-greeting{font-size:.9rem;color:var(--gold-light)}
   .user-greeting b{color:var(--text)}
 
+  /* ---------- Language selector ---------- */
+  .lang-select{
+    background:rgba(0,0,0,.35);
+    border:1px solid var(--border-soft);
+    color:var(--gold-light);
+    border-radius:999px;
+    padding:.5rem 1.5rem .5rem .8rem;
+    font-size:.8rem;font-family:var(--font-body);font-weight:600;
+    cursor:pointer;appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d4af37' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right .6rem center;
+    transition:.2s;max-width:150px;
+  }
+  .lang-select:hover,.lang-select:focus{
+    border-color:var(--gold);outline:none;background-color:rgba(0,0,0,.55);
+  }
+  .lang-select option{background:#17130c;color:#f3eee2;font-weight:400}
+
+  /* ---------- Auto-translate (Google) ---------- */
+  #google_translate_element{
+    position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;
+  }
+  .goog-te-banner-frame,.goog-te-float,.goog-te-menu-frame,.goog-gt-tt{display:none !important}
+  body{top:0 !important}
+  .translated-ltr,.translated-rtl{top:0 !important}
+  @media (max-width:560px){
+    .lang-select{max-width:108px;font-size:.74rem;padding:.45rem 1.3rem .45rem .65rem}
+  }
+
   /* ---------- Buttons ---------- */
   .btn{
     font-family:var(--font-body);
@@ -634,6 +663,7 @@
       </div>
     </div>
     <div class="header-right">
+      <select id="langSelect" class="lang-select" aria-label="Select language" title="Select language"></select>
       <span class="user-greeting hidden" id="userGreeting"></span>
       <button class="btn btn-ghost btn-sm hidden" id="logoutBtn">Log out</button>
     </div>
@@ -1827,6 +1857,81 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 <!--End of Tawk.to Script-->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+
+<!-- ================= AUTO TRANSLATE ================= -->
+<div id="google_translate_element"></div>
+<script>
+  // Auto-detect the visitor's language (browser / country) and translate on first visit
+  (function(){
+    var SUPPORTED = ["en","es","fr","pt","de","it","nl","ru","uk","pl","tr","el","sv","ro","cs","hu",
+                     "ar","fa","ur","he","hi","bn","ta","te","zh-CN","zh-TW","ja","ko","vi","th",
+                     "id","ms","fil","sw","ha","so","af","am","zu","xh","ht"];
+    try{
+      if(!/(?:^|;\s*)googtrans=/.test(document.cookie)){
+        var base = (navigator.language || navigator.userLanguage || "en").toLowerCase().replace("_","-");
+        var code = null;
+        if(base.indexOf("zh") === 0){
+          code = (base.indexOf("tw") >= 0 || base.indexOf("hk") >= 0 || base.indexOf("mo") >= 0) ? "zh-TW" : "zh-CN";
+        } else {
+          var two = base.split("-")[0];
+          for(var i = 0; i < SUPPORTED.length; i++){
+            var s = SUPPORTED[i].toLowerCase();
+            if(s === base || s.split("-")[0] === two){ code = SUPPORTED[i]; break; }
+          }
+        }
+        if(code && code !== "en"){
+          document.cookie = "googtrans=/en/" + code + ";path=/";
+        }
+      }
+    }catch(e){}
+  })();
+</script>
+<script>
+  function googleTranslateElementInit(){
+    try{
+      new google.translate.TranslateElement({ pageLanguage:"en", autoDisplay:false }, "google_translate_element");
+    }catch(e){}
+  }
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script>
+  // Header language selector (manual override)
+  (function(){
+    var LANGS = [
+      ["en","English"],["es","Español"],["fr","Français"],["pt","Português"],
+      ["de","Deutsch"],["it","Italiano"],["nl","Nederlands"],["ru","Русский"],
+      ["uk","Українська"],["pl","Polski"],["tr","Türkçe"],["el","Ελληνικά"],
+      ["sv","Svenska"],["ro","Română"],["cs","Čeština"],["hu","Magyar"],
+      ["ar","العربية"],["fa","فارسی"],["ur","اردو"],["he","עברית"],
+      ["hi","हिन्दी"],["bn","বাংলা"],["ta","தமிழ்"],["te","తెలుగు"],
+      ["zh-CN","中文（简体）"],["zh-TW","中文（繁體）"],["ja","日本語"],["ko","한국어"],
+      ["vi","Tiếng Việt"],["th","ไทย"],["id","Bahasa Indonesia"],["ms","Bahasa Melayu"],
+      ["fil","Filipino"],["sw","Kiswahili"],["ha","Hausa"],["so","Soomaali"],
+      ["af","Afrikaans"],["am","አማርኛ"],["zu","isiZulu"],["xh","isiXhosa"],
+      ["ht","Kreyòl ayisyen"]
+    ];
+    var sel = document.getElementById("langSelect");
+    if(!sel) return;
+    var current = "en";
+    var m = document.cookie.match(/googtrans=\/en\/([^;]+)/);
+    if(m){ current = decodeURIComponent(m[1]); }
+    LANGS.forEach(function(pair){
+      var o = document.createElement("option");
+      o.value = pair[0];
+      o.textContent = pair[1];
+      if(pair[0] === current) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function(){
+      var code = sel.value;
+      document.cookie = "googtrans=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      if(code !== "en"){
+        document.cookie = "googtrans=/en/" + code + ";path=/";
+      }
+      location.reload();
+    });
+  })();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a685067cec851886',t:'MTc5Njk5NzcyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a685067cec851886',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
