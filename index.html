@@ -664,8 +664,6 @@
     </div>
     <div class="header-right">
       <select id="langSelect" class="lang-select" aria-label="Select language" title="Select language"></select>
-      <span class="user-greeting hidden" id="userGreeting"></span>
-      <button class="btn btn-ghost btn-sm hidden" id="logoutBtn">Log out</button>
     </div>
   </div>
 </header>
@@ -674,69 +672,45 @@
 
   <!-- ================= PROGRESS ================= -->
   <nav class="progress hidden" id="progress" aria-label="Progress">
-    <div class="step" data-step="1"><span class="dot">1</span><span class="txt">Account</span><span class="bar"></span></div>
-    <div class="step" data-step="2"><span class="dot">2</span><span class="txt">Gift</span><span class="bar"></span></div>
-    <div class="step" data-step="3"><span class="dot">3</span><span class="txt">Details</span><span class="bar"></span></div>
-    <div class="step" data-step="4"><span class="dot">4</span><span class="txt">Delivery</span><span class="bar"></span></div>
-    <div class="step" data-step="5"><span class="dot">5</span><span class="txt">Payment</span></div>
+    <div class="step" data-step="1"><span class="dot">1</span><span class="txt">Gift</span><span class="bar"></span></div>
+    <div class="step" data-step="2"><span class="dot">2</span><span class="txt">Details</span><span class="bar"></span></div>
+    <div class="step" data-step="3"><span class="dot">3</span><span class="txt">Delivery</span><span class="bar"></span></div>
+    <div class="step" data-step="4"><span class="dot">4</span><span class="txt">Payment</span></div>
   </nav>
 
-  <!-- ================= AUTH ================= -->
-  <section class="view" id="view-auth">
-    <div class="auth-shell">
-      <aside class="auth-aside">
-        <h2>Welcome to the<br>Amira Aldahab Giveaway</h2>
-        <p>Create your free account to request a gift of money or gold bars, delivered to your door anywhere in the world.</p>
-        <div class="perk"><span class="ic">✓</span><span><b>Sign up in seconds</b><br>Just your name, email and a password.</span></div>
-        <div class="perk"><span class="ic">$</span><span><b>Money or Gold</b><br>Choose $20,000 – $700,000 or 5 – 20 gold bars.</span></div>
-        <div class="perk"><span class="ic">✈</span><span><b>Worldwide delivery</b><br>Flat delivery charge based on your country.</span></div>
-      </aside>
 
-      <div class="auth-panel">
-        <div class="auth-tabs" role="tablist">
-          <button class="auth-tab active" id="tabSignup" role="tab">Sign Up</button>
-          <button class="auth-tab" id="tabLogin" role="tab">Log In</button>
+  <!-- ================= HOME / CHOOSE GIFT ================= -->
+  <section class="view hidden" id="view-home">
+    <h2 class="page-title">Choose Your Gift</h2>
+    <p class="page-sub">Select the gift you would like to receive — cash money or physical gold bars — then we'll arrange delivery to your address.</p>
+    <div class="divider">◆ ◆ ◆</div>
+
+    <div class="gift-grid">
+      <div class="gift-card" id="cardMoney" role="button" tabindex="0">
+        <div class="icon" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <rect x="4" y="12" width="40" height="24" rx="4" stroke="#f4e3a1" stroke-width="2.2"/>
+            <circle cx="24" cy="24" r="6.5" stroke="#f4e3a1" stroke-width="2.2"/>
+            <path d="M9 17.5c2.2 0 3.5-1.2 3.5-2.8M39 30.5c-2.2 0-3.5 1.2-3.5 2.8" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+            <path d="M24 15v18M20.5 19.5c.8-1.2 2-1.7 3.6-1.7 2 0 3.4 1 3.4 2.6 0 3.4-7 2.2-7 5.7 0 1.6 1.5 2.7 3.6 2.7 1.7 0 3-.6 3.8-1.9" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
         </div>
+        <h3>Money Gift</h3>
+        <p>Scroll to the exact amount you want — from <b style="color:#f4e3a1">$20,000</b> up to <b style="color:#f4e3a1">$700,000</b>.</p>
+        <span class="go">Select amount →</span>
+      </div>
 
-        <div class="form-alert" id="authAlert"></div>
-
-        <!-- Sign up form -->
-        <form id="signupForm" novalidate>
-          <div class="field">
-            <label for="suName">Full name</label>
-            <input id="suName" type="text" placeholder="e.g. Amira Al Dahab" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="suEmail">Email address</label>
-            <input id="suEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
-          </div>
-          <div class="form-row">
-            <div class="field">
-              <label for="suPass">Password</label>
-              <input id="suPass" type="password" placeholder="Min. 6 characters" autocomplete="new-password" required>
-            </div>
-            <div class="field">
-              <label for="suPass2">Confirm password</label>
-              <input id="suPass2" type="password" placeholder="Repeat password" autocomplete="new-password" required>
-            </div>
-          </div>
-          <button type="submit" class="btn btn-gold btn-block">Create My Account</button>
-          <p class="auth-switch">Already have an account? <button type="button" class="link-btn" id="switchToLogin">Log in</button></p>
-        </form>
-
-        <!-- Login form -->
-        <form id="loginForm" class="hidden" novalidate>
-          <div class="field">
-            <label for="liEmail">Email address</label>
-            <input id="liEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="liPass">Password</label>
-            <input id="liPass" type="password" placeholder="Your password" autocomplete="current-password" required>
-          </div>
-          <button type="submit" class="btn btn-gold btn-block">Log In &amp; Continue</button>
-          <p class="auth-switch">New here? <button type="button" class="link-btn" id="switchToSignup">Create an account</button></p>
-        </form>
+      <div class="gift-card" id="cardGold" role="button" tabindex="0">
+        <div class="icon" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <path d="M8 34l5-14h10l-2.5 7H14L12.5 34H8z" fill="#e8c765" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M21 34l4-11h9l-2 6h-4.5L27 34h-6z" fill="#d4af37" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M13 16h12l2 5H11l2-5z" fill="#f9edc6" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Gold Delivery</h3>
+        <p>Select gold bars ranging from <b style="color:#f4e3a1">5</b> to <b style="color:#f4e3a1">20 gold bars</b>, delivered securely.</p>
+        <span class="go">Select bars →</span>
       </div>
     </div>
 
@@ -778,43 +752,6 @@
         </figure>
       </div>
     </div>
-  </section>
-
-  <!-- ================= HOME / CHOOSE GIFT ================= -->
-  <section class="view hidden" id="view-home">
-    <h2 class="page-title">Choose Your Gift</h2>
-    <p class="page-sub">Select the gift you would like to receive — cash money or physical gold bars — then we'll arrange delivery to your address.</p>
-    <div class="divider">◆ ◆ ◆</div>
-
-    <div class="gift-grid">
-      <div class="gift-card" id="cardMoney" role="button" tabindex="0">
-        <div class="icon" aria-hidden="true">
-          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-            <rect x="4" y="12" width="40" height="24" rx="4" stroke="#f4e3a1" stroke-width="2.2"/>
-            <circle cx="24" cy="24" r="6.5" stroke="#f4e3a1" stroke-width="2.2"/>
-            <path d="M9 17.5c2.2 0 3.5-1.2 3.5-2.8M39 30.5c-2.2 0-3.5 1.2-3.5 2.8" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-            <path d="M24 15v18M20.5 19.5c.8-1.2 2-1.7 3.6-1.7 2 0 3.4 1 3.4 2.6 0 3.4-7 2.2-7 5.7 0 1.6 1.5 2.7 3.6 2.7 1.7 0 3-.6 3.8-1.9" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>Money Gift</h3>
-        <p>Scroll to the exact amount you want — from <b style="color:#f4e3a1">$20,000</b> up to <b style="color:#f4e3a1">$700,000</b>.</p>
-        <span class="go">Select amount →</span>
-      </div>
-
-      <div class="gift-card" id="cardGold" role="button" tabindex="0">
-        <div class="icon" aria-hidden="true">
-          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-            <path d="M8 34l5-14h10l-2.5 7H14L12.5 34H8z" fill="#e8c765" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M21 34l4-11h9l-2 6h-4.5L27 34h-6z" fill="#d4af37" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M13 16h12l2 5H11l2-5z" fill="#f9edc6" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3>Gold Delivery</h3>
-        <p>Select gold bars ranging from <b style="color:#f4e3a1">5</b> to <b style="color:#f4e3a1">20 gold bars</b>, delivered securely.</p>
-        <span class="go">Select bars →</span>
-      </div>
-    </div>
-
   </section>
 
   <!-- ================= MONEY ================= -->
@@ -1111,7 +1048,6 @@
       </div>
 
       <div class="delivery-actions">
-        <button class="btn btn-ghost" id="successLogout">Log out</button>
         <button class="btn btn-gold" id="newGift">Send Another Gift</button>
       </div>
     </div>
@@ -1141,7 +1077,7 @@
   var DELIVERY_FEES = { US:1000, CA:500, MX:500, BR:200, OTHER:100 };
   var MONEY_MIN = 20000, MONEY_MAX = 700000;
   var GOLD_MIN = 5, GOLD_MAX = 20;
-  var STEP_OF = { auth:0, home:1, money:1, gold:1, shipping:2, delivery:3, payment:4, success:5 };
+  var STEP_OF = { home:1, money:1, gold:1, shipping:2, delivery:3, payment:4, success:5 };
 
   /* ---------------- helpers ---------------- */
   function $(sel, root){ return (root||document).querySelector(sel); }
@@ -1221,23 +1157,10 @@
       st.classList.toggle("done", n < stepNum || name === "success");
     });
 
-    updateHeader();
     window.scrollTo({ top:0, behavior:"smooth" });
   }
 
-  function updateHeader(){
-    var user = currentUser();
-    var greet = $("#userGreeting");
-    var logout = $("#logoutBtn");
-    if(user && currentView !== "auth"){
-      greet.classList.remove("hidden");
-      greet.innerHTML = "Hello, <b>" + escapeHtml(user.name.split(" ")[0]) + "</b>";
-      logout.classList.remove("hidden");
-    } else {
-      greet.classList.add("hidden");
-      logout.classList.add("hidden");
-    }
-  }
+
 
   function escapeHtml(s){
     return String(s).replace(/[&<>"']/g, function(c){
@@ -1246,134 +1169,21 @@
   }
 
   /* ---------------- auth ---------------- */
-  function setAuthTab(tab){
-    var isSignup = tab === "signup";
-    $("#tabSignup").classList.toggle("active", isSignup);
-    $("#tabLogin").classList.toggle("active", !isSignup);
-    $("#signupForm").classList.toggle("hidden", !isSignup);
-    $("#loginForm").classList.toggle("hidden", isSignup);
-    hideAlert($("#authAlert"));
-  }
 
-  $("#tabSignup").addEventListener("click", function(){ setAuthTab("signup"); });
-  $("#tabLogin").addEventListener("click", function(){ setAuthTab("login"); });
-  $("#switchToLogin").addEventListener("click", function(){ setAuthTab("login"); });
-  $("#switchToSignup").addEventListener("click", function(){ setAuthTab("signup"); });
 
-  $("#signupForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var alertEl = $("#authAlert");
-    hideAlert(alertEl);
 
-    var name = $("#suName").value.trim();
-    var email = $("#suEmail").value.trim().toLowerCase();
-    var pass = $("#suPass").value;
-    var pass2 = $("#suPass2").value;
 
-    if(!name) return showAlert(alertEl, "Please enter your full name.");
-    if(!validEmail(email)) return showAlert(alertEl, "Please enter a valid email address.");
-    if(pass.length < 6) return showAlert(alertEl, "Password must be at least 6 characters.");
-    if(pass !== pass2) return showAlert(alertEl, "Passwords do not match.");
 
-    if(serverMode){
-      var suBtn = this.querySelector('button[type="submit"]');
-      suBtn.disabled = true;
-      apiFetch("/api/auth/signup", "POST", { name:name, email:email, password:pass })
-        .then(function(d){
-          token = d.token;
-          localStorage.setItem("amira_token", token);
-          cachedUser = d.user;
-          save("amira_user", d.user);
-          $("#signupForm").reset();
-          goHome();
-        })
-        .catch(function(err){ showAlert(alertEl, err.message); })
-        .then(function(){ suBtn.disabled = false; });
-      return;
-    }
 
-    for(var i=0;i<users.length;i++){
-      if(users[i].email === email) return showAlert(alertEl, "An account with this email already exists. Please log in.");
-    }
 
-    users.push({ name:name, email:email, password:pass, created:Date.now() });
-    save("amira_users", users);
-    sessionEmail = email;
-    localStorage.setItem("amira_session", email);
 
-    this.reset();
-    goHome();
-  });
-
-  $("#loginForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var alertEl = $("#authAlert");
-    hideAlert(alertEl);
-
-    var email = $("#liEmail").value.trim().toLowerCase();
-    var pass = $("#liPass").value;
-
-    if(!validEmail(email)) return showAlert(alertEl, "Please enter a valid email address.");
-    if(!pass) return showAlert(alertEl, "Please enter your password.");
-
-    if(serverMode){
-      var liBtn = this.querySelector('button[type="submit"]');
-      liBtn.disabled = true;
-      apiFetch("/api/auth/login", "POST", { email:email, password:pass })
-        .then(function(d){
-          token = d.token;
-          localStorage.setItem("amira_token", token);
-          cachedUser = d.user;
-          save("amira_user", d.user);
-          $("#loginForm").reset();
-          goHome();
-        })
-        .catch(function(err){ showAlert(alertEl, err.message); })
-        .then(function(){ liBtn.disabled = false; });
-      return;
-    }
-
-    var found = null;
-    for(var i=0;i<users.length;i++){
-      if(users[i].email === email){ found = users[i]; break; }
-    }
-    if(!found || found.password !== pass){
-      return showAlert(alertEl, "Incorrect email or password. Try again or create an account.");
-    }
-
-    sessionEmail = email;
-    localStorage.setItem("amira_session", email);
-    this.reset();
-    goHome();
-  });
-
-  function logout(){
-    if(serverMode && token){
-      apiFetch("/api/auth/logout", "POST", {}, true).catch(function(){});
-    }
-    token = null;
-    cachedUser = null;
-    localStorage.removeItem("amira_token");
-    localStorage.removeItem("amira_user");
-    localStorage.removeItem("amira_session");
-    sessionEmail = null;
-    resetDraft();
-    setAuthTab("login");
-    showView("auth");
-  }
-
-  $("#logoutBtn").addEventListener("click", logout);
-  $("#successLogout").addEventListener("click", logout);
 
   function goHome(){
     renderShipSummary();
     showView("home");
   }
 
-  $("#brandHome").addEventListener("click", function(){
-    if(sessionEmail) goHome();
-    else showView("auth");
-  });
+  $("#brandHome").addEventListener("click", function(){ goHome(); });
 
   /* ---------------- gift selection ---------------- */
   $("#cardMoney").addEventListener("click", function(){ openMoney(); });
@@ -1764,7 +1574,7 @@
 
     function saveLocal(){
       var ref = localRef();
-      var order = { ref:ref, user: sessionEmail || (cachedUser && cachedUser.email) || "", created:new Date().toISOString() };
+      var order = { ref:ref, user: (state.shipping && state.shipping.email) || "", created:new Date().toISOString() };
       for(var k in payload) order[k] = payload[k];
       orders.push(order);
       save("amira_orders", orders);
@@ -1802,46 +1612,15 @@
     $("#txHash").value = "";
   }
 
-  /* ---------------- boot ---------------- */
+  /* ---------------- boot (no sign-up — straight to gift selection) ---------------- */
   setMoney(100000);
   setGold(5);
   setCrypto("BTC");
 
-  function bootLocal(){
-    sessionEmail = localStorage.getItem("amira_session");
-    if(sessionEmail && currentUser()){
-      goHome();
-    } else {
-      if(sessionEmail){ localStorage.removeItem("amira_session"); sessionEmail = null; }
-      setAuthTab("signup");
-      showView("auth");
-    }
-  }
-
-  function bootServer(){
-    if(token){
-      apiFetch("/api/auth/me", "GET", null, true)
-        .then(function(u){
-          cachedUser = u;
-          save("amira_user", u);
-          goHome();
-        })
-        .catch(function(){
-          token = null;
-          cachedUser = null;
-          localStorage.removeItem("amira_token");
-          localStorage.removeItem("amira_user");
-          bootLocal();
-        });
-    } else {
-      bootLocal();
-    }
-  }
-
   fetch("/api/health", { cache:"no-store" })
     .then(function(r){ if(!r.ok) throw new Error("down"); return r.json(); })
-    .then(function(){ serverMode = true; bootServer(); })
-    .catch(function(){ serverMode = false; bootLocal(); });
+    .then(function(){ serverMode = true; goHome(); })
+    .catch(function(){ serverMode = false; goHome(); });
 })();
 </script>
 <!--Start of Tawk.to Script-->
@@ -1932,6 +1711,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a685067cec851886',t:'MTc5Njk5NzcyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a685067cec851886',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68574f0bc50c3e3',t:'MTc5NzAwMjI1Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68574f0bc50c3e3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
