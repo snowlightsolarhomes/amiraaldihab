@@ -338,6 +338,15 @@
   .country-select:hover,.country-select:focus{outline:none;border-color:var(--gold);background-color:rgba(0,0,0,.55)}
   .country-select option{background:#17130c;color:#f3eee2;font-weight:400}
   .usd-sub{text-align:center;font-size:.87rem;color:var(--muted);margin-top:.4rem;letter-spacing:.06em}
+  .fee-preview{
+    text-align:center;font-size:.9rem;color:var(--muted);
+    background:rgba(212,175,55,.1);border:1px dashed var(--border);
+    border-radius:999px;padding:.6rem 1rem;margin:.3rem 0 1.5rem;
+    letter-spacing:.02em;
+  }
+  .fee-preview b{
+    color:var(--gold-light);font-family:var(--font-head);font-size:1.08rem;margin-left:.25rem;
+  }
 
   /* ---------- Photo gallery ---------- */
   .gallery-block{max-width:960px;margin:3.4rem auto 0}
@@ -837,6 +846,8 @@
         </div>
       </div>
 
+      <div class="fee-preview" id="moneyFeePreview">Estimated shipping fee: <b>—</b></div>
+
       <div class="panel-actions">
         <button class="btn btn-ghost" data-back="home">← Back</button>
         <button class="btn btn-gold right" id="moneyContinue">Continue to Shipping →</button>
@@ -868,6 +879,8 @@
         <button class="chip" data-bars="15">15</button>
         <button class="chip" data-bars="20">20</button>
       </div>
+
+      <div class="fee-preview" id="goldFeePreview">Estimated shipping fee: <b>—</b></div>
 
       <div class="panel-actions">
         <button class="btn btn-ghost" data-back="home">← Back</button>
@@ -938,7 +951,7 @@
         </div>
       </div>
 
-      <p class="section-note">Your flat $250 delivery charge appears on the next screen, displayed in your country's currency.</p>
+      <p class="section-note">Your shipping fee is calculated from your gift — from $70 up to $1,000 — and appears on the next screen in your country's currency.</p>
 
       <div class="panel-actions" style="margin-top:1.5rem">
         <button type="button" class="btn btn-ghost" id="shipBack">← Back</button>
@@ -1381,6 +1394,9 @@
       c.classList.toggle("active", amt === v);
       c.textContent = fmtLocal(amt);
     });
+
+    var fp = $("#moneyFeePreview");
+    if(fp) fp.innerHTML = "Estimated shipping fee: <b>" + feeText(feeForMoney(v)) + "</b>";
   }
 
   moneySlider.addEventListener("input", function(){
@@ -1413,6 +1429,17 @@
     state.giftType = "money";
     openShipping();
   });
+
+  /* ---- shipping fee: scales with the gift, $70 (min) to $1,000 (max), all countries ---- */
+  function feeForMoney(amount){ return Math.round(70 + (amount - 20000) * 930 / 680000); }
+  function feeForGold(bars){ return 70 + (bars - 5) * 62; }
+  function calcFee(){
+    return state.giftType === "gold" ? feeForGold(state.goldBars) : feeForMoney(state.moneyAmount);
+  }
+  function feeText(usd){
+    var t = fmtLocal(usd);
+    return curCode() === "USD" ? t : t + " (≈ " + money(usd) + " USD)";
+  }
 
   /* ---------------- gold controls ---------------- */
   var goldSlider = $("#goldSlider");
@@ -1447,6 +1474,9 @@
 
     $("#goldMinus").disabled = n <= GOLD_MIN;
     $("#goldPlus").disabled = n >= GOLD_MAX;
+
+    var gp = $("#goldFeePreview");
+    if(gp) gp.innerHTML = "Estimated shipping fee: <b>" + feeText(feeForGold(n)) + "</b>";
   }
 
   goldSlider.addEventListener("input", function(){
@@ -1481,6 +1511,7 @@
     var home = $("#homeCountry"); if(home) home.value = iso;
     var ship = $("#shCountry"); if(ship) ship.value = iso;
     setMoney(state.moneyAmount);
+    setGold(state.goldBars);
   }
 
   $("#homeCountry").addEventListener("change", function(){ setCountry(this.value); });
@@ -1551,13 +1582,13 @@
   /* ---------------- delivery charge ---------------- */
   function openDelivery(){
     var s = state.shipping;
-    var fee = 250; // flat delivery charge for every country (USD)
+    var fee = calcFee(); // shipping fee scales with the gift ($70 – $1,000)
     state.fee = fee;
 
     var dest = countryName(s.country);
     $("#delCountry").textContent = dest;
     $("#delFee").textContent = fmtLocal(fee);
-    $("#delFeeNote").textContent = "Flat delivery charge — " + money(fee) + " USD, displayed in " + curInfo()[2] + ".";
+    $("#delFeeNote").textContent = "Shipping fee based on your gift — " + money(fee) + " USD, displayed in " + curInfo()[2] + ".";
 
     var giftValue;
     if(state.giftType === "money"){
@@ -1885,6 +1916,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68641b41acb83e1',t:'MTc5NzAxMDY0MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68641b41acb83e1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
