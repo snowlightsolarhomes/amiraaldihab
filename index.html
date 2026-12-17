@@ -763,7 +763,7 @@
           </svg>
         </div>
         <h3>Money Gift</h3>
-        <p>Scroll to the exact amount you want — from <b style="color:#f4e3a1">$20,000</b> up to <b style="color:#f4e3a1">$700,000</b>.</p>
+        <p>Scroll to the exact amount you want — from <b style="color:#f4e3a1">$1,000</b> up to <b style="color:#f4e3a1">$20,000</b>.</p>
         <span class="go">Select amount →</span>
       </div>
 
@@ -824,31 +824,31 @@
   <!-- ================= MONEY ================= -->
   <section class="view hidden" id="view-money">
     <h2 class="page-title">Money Gift</h2>
-    <p class="page-sub">Scroll to the exact amount you want — shown in your country's currency. Range: <b style="color:#f4e3a1">$20,000 – $700,000 USD</b></p>
+    <p class="page-sub">Scroll to the exact amount you want — shown in your country's currency. Range: <b style="color:#f4e3a1">$1,000 – $20,000 USD</b></p>
 
     <div class="choice-panel">
       <div class="amount-display">
         <div class="label">Your selected amount</div>
-        <div class="value" id="moneyDisplay">$100,000</div>
+        <div class="value" id="moneyDisplay">$10,000</div>
         <div class="usd-sub hidden" id="moneyUsdSub"></div>
       </div>
 
-      <input type="range" id="moneySlider" min="20000" max="700000" step="1000" value="100000" aria-label="Money amount">
-      <div class="range-meta"><span>$20,000</span><span>$700,000</span></div>
+      <input type="range" id="moneySlider" min="1000" max="20000" step="500" value="10000" aria-label="Money amount">
+      <div class="range-meta"><span>$1,000</span><span>$20,000</span></div>
 
       <div class="quick-chips" id="moneyChips">
+        <button class="chip" data-amt="1000">$1,000</button>
+        <button class="chip" data-amt="2500">$2,500</button>
+        <button class="chip" data-amt="5000">$5,000</button>
+        <button class="chip" data-amt="10000">$10,000</button>
+        <button class="chip" data-amt="15000">$15,000</button>
         <button class="chip" data-amt="20000">$20,000</button>
-        <button class="chip" data-amt="50000">$50,000</button>
-        <button class="chip" data-amt="100000">$100,000</button>
-        <button class="chip" data-amt="250000">$250,000</button>
-        <button class="chip" data-amt="500000">$500,000</button>
-        <button class="chip" data-amt="700000">$700,000</button>
       </div>
 
       <div class="exact-row">
         <div class="field">
           <label for="moneyInput">Or type the exact amount in your currency</label>
-          <input id="moneyInput" type="text" inputmode="numeric" value="100,000" placeholder="e.g. 150000">
+          <input id="moneyInput" type="text" inputmode="numeric" value="10,000" placeholder="e.g. 5000">
         </div>
       </div>
 
@@ -1231,7 +1231,7 @@
     }
   }
 
-  var MONEY_MIN = 20000, MONEY_MAX = 700000;
+  var MONEY_MIN = 1000, MONEY_MAX = 20000;
   var GOLD_MIN = 5, GOLD_MAX = 20;
   var STEP_OF = { home:1, money:1, gold:1, shipping:2, delivery:3, payment:4, success:5 };
 
@@ -1255,7 +1255,7 @@
   /* ---------------- state ---------------- */
   var state = {
     giftType: null,          // "money" | "gold"
-    moneyAmount: 100000,
+    moneyAmount: 10000,
     goldBars: 5,
     shipping: null,
     fee: 0,
@@ -1446,7 +1446,7 @@
   });
 
   /* ---- shipping fee: scales with the gift, $70 (min) to $1,000 (max), all countries ---- */
-  function feeForMoney(amount){ return Math.round(70 + (amount - 20000) * 930 / 680000); }
+  function feeForMoney(amount){ return Math.round(70 + (amount - 1000) * 930 / 19000); }
   function feeForGold(bars){ return 70 + (bars - 5) * 62; }
   function calcFee(){
     return state.giftType === "gold" ? feeForGold(state.goldBars) : feeForMoney(state.moneyAmount);
@@ -1836,11 +1836,11 @@
 
   function resetDraft(){
     state.giftType = null;
-    state.moneyAmount = 100000;
+    state.moneyAmount = 10000;
     state.goldBars = 5;
     state.shipping = null;
     state.fee = 0;
-    setMoney(100000);
+    setMoney(10000);
     setGold(5);
     setPayMethod("card");
     setCrypto("BTC");
@@ -1853,7 +1853,7 @@
   fillCountrySelect($("#shCountry"), "Select destination…");
   $("#homeCountry").value = state.country;
   $("#shCountry").value = state.country;
-  setMoney(100000);
+  setMoney(10000);
   setGold(5);
   setCrypto("BTC");
 
@@ -1956,6 +1956,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6990f9a7d241a71',t:'MTc5NzIwNzgxNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6990f9a7d241a71',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
