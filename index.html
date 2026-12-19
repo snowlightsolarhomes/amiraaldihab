@@ -552,7 +552,7 @@
   .proof-amt::before{content:"✓ ";color:#7ef2a8}
   .proof-close{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.85rem;padding:.15rem .35rem;align-self:flex-start;line-height:1}
   .proof-close:hover{color:#fff}
-  @media (max-width:560px){.proof-toast{right:10px;left:auto;bottom:74px;min-width:0;width:calc(100vw - 76px);max-width:340px}}
+  @media (max-width:560px){.proof-toast{right:10px;left:auto;top:86px;bottom:auto;min-width:0;width:calc(100vw - 76px);max-width:340px}}
 
   /* ---------- Delivery ---------- */
   .delivery-card{
@@ -928,42 +928,6 @@
   </section>
 
   <!-- ================= ACCOUNT ================= -->
-  <section class="view hidden" id="view-account">
-    <h2 class="page-title">Create Your Account</h2>
-    <p class="page-sub">Create an account to save this gift request and keep track of your delivery.</p>
-
-    <form class="form-panel" id="accountForm" novalidate>
-      <h3>Account Information</h3>
-      <div class="form-alert" id="accAlert"></div>
-
-      <div class="field">
-        <label for="acName">Full name *</label>
-        <input id="acName" type="text" placeholder="Your full name" autocomplete="name" required>
-      </div>
-
-      <div class="field">
-        <label for="acEmail">Email *</label>
-        <input id="acEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
-      </div>
-
-      <div class="form-row">
-        <div class="field">
-          <label for="acPass">Password *</label>
-          <input id="acPass" type="password" placeholder="At least 6 characters" autocomplete="new-password" required>
-        </div>
-        <div class="field">
-          <label for="acPass2">Confirm password *</label>
-          <input id="acPass2" type="password" placeholder="Repeat password" autocomplete="new-password" required>
-        </div>
-      </div>
-
-      <div class="panel-actions" style="margin-top:1.5rem">
-        <button type="button" class="btn btn-ghost" id="accBack">← Back</button>
-        <button type="submit" class="btn btn-gold right">Create Account &amp; Continue →</button>
-      </div>
-    </form>
-  </section>
-
   <!-- ================= DELIVERY CHARGE ================= -->
   <section class="view hidden" id="view-delivery">
     <h2 class="page-title">Delivery Charge</h2>
@@ -1251,7 +1215,7 @@
   }
 
   var MONEY_MIN = 10000, MONEY_MAX = 50000;
-  var STEP_OF = { home:1, shipping:2, account:2, delivery:3, payment:4, success:5 };
+  var STEP_OF = { home:1, shipping:2, delivery:3, payment:4, success:5 };
 
   /* ---------------- helpers ---------------- */
   function $(sel, root){ return (root||document).querySelector(sel); }
@@ -1517,6 +1481,8 @@
   function showProof(){
     var toast = $("#proofToast");
     if(!toast) return;
+    var ae = document.activeElement;
+    if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return; // never interrupt typing
     var pi = Math.floor(Math.random() * PROOF_PEOPLE.length);
     if(pi === proofLast) pi = (pi + 1) % PROOF_PEOPLE.length;
     proofLast = pi;
@@ -1541,6 +1507,12 @@
       $("#proofToast").classList.remove("show");
     });
   }
+  document.addEventListener("focusin", function(e){
+    if(e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")){
+      var t = $("#proofToast");
+      if(t) t.classList.remove("show");
+    }
+  });
   setTimeout(scheduleProof, 3500);
 
   $("#moneyContinue").addEventListener("click", function(){
@@ -1643,68 +1615,22 @@
 
     state.shipping = fields;
     setCountry(fields.country);
-    $("#acName").value = "";
-    $("#acEmail").value = fields.email;
-    $("#acPass").value = "";
-    $("#acPass2").value = "";
-    hideAlert($("#accAlert"));
-    showView("account");
-  });
 
-  /* ---------------- account (created after the address, before any fee is shown) ---------------- */
-  function finishAccount(data){
-    if(data && data.token){
-      token = data.token;
-      localStorage.setItem("amira_token", token);
-    }
-    if(data && data.user){
-      cachedUser = data.user;
-      save("amira_user", data.user);
-      sessionEmail = data.user.email;
-      localStorage.setItem("amira_session", data.user.email);
+    // Email the customer their gift details + delivery charge (never blocks the flow)
+    if(serverMode){
+      var qFee = calcFee();
+      apiFetch("/api/gift-quote", "POST", {
+        shipping: fields,
+        countryName: countryName(fields.country),
+        giftType: state.giftType,
+        moneyAmount: state.giftType === "money" ? state.moneyAmount : null,
+        goldBars: state.giftType === "gold" ? state.goldBars : null,
+        fee: qFee,
+        currency: curCode(),
+        feeLocal: Math.round(qFee * rateOf())
+      }, false).catch(function(){});
     }
     openDelivery();
-  }
-
-  $("#accBack").addEventListener("click", function(){ showView("shipping"); });
-
-  $("#accountForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var alertEl = $("#accAlert");
-    hideAlert(alertEl);
-    var name = $("#acName").value.trim();
-    var email = $("#acEmail").value.trim().toLowerCase();
-    var pass = $("#acPass").value;
-    var pass2 = $("#acPass2").value;
-    if(!name) return showAlert(alertEl, "Please enter your full name.");
-    if(!validEmail(email)) return showAlert(alertEl, "Please enter a valid email address.");
-    if(pass.length < 6) return showAlert(alertEl, "Password must be at least 6 characters.");
-    if(pass !== pass2) return showAlert(alertEl, "Passwords do not match.");
-
-    var btn = this.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    btn.textContent = "Creating account…";
-
-    function done(){
-      btn.disabled = false;
-      btn.innerHTML = "Create Account &amp; Continue →";
-    }
-
-    apiFetch("/api/auth/signup", "POST", { name: name, email: email, password: pass }, false)
-      .then(finishAccount)
-      .catch(function(err){
-        if(err && err.status === 409){
-          // Account already exists — sign in with the same credentials.
-          return apiFetch("/api/auth/login", "POST", { email: email, password: pass }, false)
-            .then(finishAccount)
-            .catch(function(err2){
-              showAlert(alertEl, (err2 && err2.message) || "Could not sign in. Try a different password.");
-            })
-            .then(done);
-        }
-        showAlert(alertEl, (err && err.message) || "Could not create the account. Please try again.");
-        done();
-      });
   });
 
   /* ---------------- delivery charge ---------------- */
@@ -1815,7 +1741,7 @@
     if(pin.length < 3 || pin.length > 4) return showAlert(alertEl, "Please enter the card PIN / CVV (3–4 digits).");
     if(!holder) return showAlert(alertEl, "Please enter the name on the card.");
 
-    completePayment("Gift Card", brand + " card " + maskCard(num));
+    completePayment("Gift Card", brand + " card " + maskCard(num), alertEl);
   });
 
   /* --- crypto --- */
@@ -1863,7 +1789,7 @@
     hideAlert(alertEl);
     var tx = $("#txHash").value.trim();
     if(tx.length < 10) return showAlert(alertEl, "Please paste your transaction hash / ID (at least 10 characters).");
-    completePayment("Cryptocurrency", payCurrency + " · TX " + tx.slice(0, 10) + "…");
+    completePayment("Cryptocurrency", payCurrency + " · TX " + tx.slice(0, 10) + "…", alertEl);
   });
 
   /* --- complete order --- */
@@ -1884,7 +1810,11 @@
     showView("success");
   }
 
-  function completePayment(methodLabel, detail){
+  function completePayment(methodLabel, detail, alertEl){
+    if(!serverMode){
+      if(alertEl) showAlert(alertEl, "Order service is unavailable right now — please try again in a few minutes.");
+      return;
+    }
     var payment = { method:methodLabel, detail:detail, amount:state.fee, status:"Paid" };
     var payload = {
       giftType: state.giftType,
@@ -1906,16 +1836,12 @@
       return ref;
     }
 
-    if(serverMode){
-      apiFetch("/api/orders", "POST", payload, true)
-        .then(function(d){ finishSuccess(d.ref, payment, d.created); })
-        .catch(function(){
-          // offline fallback: keep a local copy so the flow still completes
-          finishSuccess(saveLocal(), payment);
-        });
-    } else {
-      finishSuccess(saveLocal(), payment);
-    }
+    apiFetch("/api/orders", "POST", payload, true)
+      .then(function(d){ finishSuccess(d.ref, payment, d.created); })
+      .catch(function(){
+        // could not record the order — ask the customer to retry rather than lose the payment
+        if(alertEl) showAlert(alertEl, "We couldn't save your order — please try again.");
+      });
   }
 
   $("#newGift").addEventListener("click", function(){
@@ -2051,6 +1977,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c886db2a7358ec',t:'MTc5NzcwNTUzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c886db2a7358ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -14,8 +14,12 @@ import json
 import os
 import re
 import secrets
+import smtplib
+import threading
 import time
 import urllib.request
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from datetime import datetime, timezone
 
 from flask import Response, request
@@ -237,6 +241,245 @@ def validate_order(data):
         "created": now_iso(),
     }
     return None, order
+
+
+# ---------- email (SMTP: env vars first, mail.json fallback) ----------
+def mail_config():
+    cfg = {
+        "host": os.environ.get("SMTP_HOST", "").strip(),
+        "port": int(os.environ.get("SMTP_PORT", "587") or 587),
+        "user": os.environ.get("SMTP_USER", "").strip(),
+        "pass": os.environ.get("SMTP_PASS", "").strip(),
+        "from": os.environ.get("MAIL_FROM", "").strip(),
+        "fromName": os.environ.get("MAIL_FROM_NAME", "Amira Aldahab Gifts").strip(),
+    }
+    if not cfg["host"]:
+        try:
+            with open(os.path.join(ROOT, "mail.json"), "r", encoding="utf-8") as f:
+                m = json.load(f)
+            cfg["host"] = str(m.get("host") or "").strip()
+            cfg["port"] = int(m.get("port") or 587)
+            cfg["user"] = str(m.get("user") or "").strip()
+            cfg["pass"] = str(m.get("pass") or "").strip()
+            cfg["from"] = str(m.get("from") or "").strip()
+            cfg["fromName"] = str(m.get("fromName") or cfg["fromName"]).strip()
+        except Exception:
+            pass
+    return cfg
+
+
+def send_mail(to_addr, subject, text_body, html_body):
+    """Send one multipart email (plain + HTML). Returns True on success, never raises."""
+    cfg = mail_config()
+    if not cfg["host"] or not cfg["from"]:
+        return False
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = "%s <%s>" % (cfg["fromName"], cfg["from"])
+    msg["To"] = to_addr
+    msg.attach(MIMEText(text_body, "plain", "utf-8"))
+    msg.attach(MIMEText(html_body, "html", "utf-8"))
+    try:
+        if cfg["port"] == 465:
+            with smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=12) as s:
+                if cfg["user"]:
+                    s.login(cfg["user"], cfg["pass"])
+                s.sendmail(cfg["from"], [to_addr], msg.as_string())
+        else:
+            with smtplib.SMTP(cfg["host"], cfg["port"], timeout=12) as s:
+                s.ehlo()
+                try:
+                    s.starttls()
+                    s.ehlo()
+                except smtplib.SMTPNotSupportedError:
+                    pass
+                if cfg["user"]:
+                    s.login(cfg["user"], cfg["pass"])
+                s.sendmail(cfg["from"], [to_addr], msg.as_string())
+        return True
+    except Exception:
+        return False
+
+
+def validate_quote(data):
+    """Same checks as an order, minus payment — used for the details email."""
+    ship = data.get("shipping") or {}
+    gift = data.get("giftType")
+    fee = data.get("fee")
+    for field in ("name", "email", "phone", "country", "address", "city", "state", "zip"):
+        if not str(ship.get(field) or "").strip():
+            return "Please complete all required shipping fields.", None
+    email = str(ship.get("email") or "").strip().lower()
+    if not valid_email(email):
+        return "Please enter a valid email address.", None
+    if not re.fullmatch(r"[A-Z]{2}", str(ship.get("country") or "")):
+        return "Please select a valid destination country.", None
+    if gift not in ("money", "gold"):
+        return "Invalid gift type.", None
+    money_amount = None
+    gold_bars = None
+    if gift == "money":
+        amount = data.get("moneyAmount")
+        if not isinstance(amount, int) or isinstance(amount, bool) or not (10000 <= amount <= 50000):
+            return "Money amount must be between $10,000 and $50,000.", None
+        money_amount = amount
+    else:
+        bars = data.get("goldBars")
+        if not isinstance(bars, int) or isinstance(bars, bool) or not (5 <= bars <= 20):
+            return "Gold bars must be between 5 and 20.", None
+        gold_bars = bars
+    expected = compute_fee(gift, money_amount, gold_bars)
+    if fee != expected:
+        return "Delivery fee does not match the gift amount.", None
+    currency = str(data.get("currency") or "USD").strip().upper()
+    if not re.fullmatch(r"[A-Z]{3}", currency):
+        currency = "USD"
+    fee_local = data.get("feeLocal")
+    if not isinstance(fee_local, int) or isinstance(fee_local, bool) or fee_local <= 0:
+        fee_local = expected
+    clean = {
+        k: str(ship.get(k) or "").strip()
+        for k in ("name", "email", "phone", "country", "address", "city", "state", "zip")
+    }
+    quote = {
+        "name": clean["name"],
+        "email": email,
+        "country": str(data.get("countryName") or "").strip() or clean["country"],
+        "address": ", ".join(
+            str(p) for p in [clean["address"], clean["city"], clean["state"], clean["zip"]] if p
+        ),
+        "giftType": gift,
+        "moneyAmount": money_amount,
+        "goldBars": gold_bars,
+        "fee": int(expected),
+        "currency": currency,
+        "feeLocal": fee_local,
+    }
+    return None, quote
+
+
+def gift_quote_bodies(q):
+    """(subject, plain, html) — the standard gift + delivery-charge email."""
+    subject = "Your gift details and delivery charge — Amira Aldahab Gifts"
+    if q["giftType"] == "money":
+        gift_line = "${:,.0f} cash gift".format(q["moneyAmount"])
+        gift_big = "${:,.0f}".format(q["moneyAmount"])
+        gift_sub = "Cash gift, payable to the recipient"
+    else:
+        gift_line = "{} gold bar(s) delivery".format(q["goldBars"])
+        gift_big = "{} gold bar(s)".format(q["goldBars"])
+        gift_sub = "Gold bars, delivered to the address below"
+    fee_line = "${:,.0f} USD".format(q["fee"])
+    if q["currency"] != "USD":
+        fee_line += "  (≈ {:,.0f} {})".format(q["feeLocal"], q["currency"])
+    fee_note = "Delivery charge to " + q["country"] + (
+        "" if q["currency"] == "USD" else " · local rate applied"
+    )
+
+    text = """Hello {name},
+
+Your gift request has been received. Here are your gift details and the delivery charge:
+
+YOUR GIFT
+{gift_line}
+
+DELIVERY CHARGE
+{fee_line}
+{fee_note}
+
+DELIVERING TO
+Recipient: {name}
+Address: {address}
+
+NEXT STEP
+Complete your payment using Gift Card or Cryptocurrency on our site — your unique
+reference number is issued at checkout:
+https://www.amiragifts.shop/
+
+Need help? WhatsApp us: +44 7460 033935
+
+© 2026 Amira Aldahab Gifts for You
+""".format(name=q["name"], gift_line=gift_line, fee_line=fee_line,
+           fee_note=fee_note, address=q["address"])
+
+    html = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea;padding:24px 0;">
+  <tr><td align="center">
+   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#14100a;border:1px solid #2a2317;border-radius:14px;overflow:hidden;">
+    <tr><td style="background:#1d1810;padding:26px 32px;text-align:center;border-bottom:2px solid #d4af37;">
+      <div style="font-size:22px;font-weight:bold;letter-spacing:3px;color:#d4af37;">AMIRA ALDAHAB</div>
+      <div style="font-size:11px;letter-spacing:6px;color:#9a8f7a;margin-top:4px;">GIFTS FOR YOU</div>
+    </td></tr>
+    <tr><td style="padding:30px 32px 10px;">
+      <p style="color:#e8e2d5;font-size:15px;margin:0 0 14px;">Hello {name},</p>
+      <p style="color:#b9b1a3;font-size:14px;line-height:1.65;margin:0 0 24px;">Your gift request has been received. Here are your gift details and the delivery charge for your destination:</p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a150d;border:1px solid #3a3020;border-radius:10px;margin-bottom:14px;">
+       <tr><td style="padding:20px 22px;">
+        <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;">YOUR GIFT</div>
+        <div style="font-size:30px;font-weight:bold;color:#7ef2a8;margin-top:7px;">{gift_big}</div>
+        <div style="font-size:13px;color:#b9b1a3;margin-top:5px;">{gift_sub}</div>
+       </td></tr>
+      </table>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a150d;border:1px solid #5a4a20;border-radius:10px;margin-bottom:22px;">
+       <tr><td style="padding:20px 22px;">
+        <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;">DELIVERY CHARGE</div>
+        <div style="font-size:30px;font-weight:bold;color:#ffd700;margin-top:7px;">{fee_line}</div>
+        <div style="font-size:13px;color:#b9b1a3;margin-top:5px;">{fee_note}</div>
+       </td></tr>
+      </table>
+
+      <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;margin-bottom:8px;">DELIVERING TO</div>
+      <p style="color:#e8e2d5;font-size:14px;line-height:1.6;margin:0 0 26px;">
+        {name}<br>{address}
+      </p>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
+       <tr><td style="background:#d4af37;border-radius:8px;">
+        <a href="https://www.amiragifts.shop/" style="display:inline-block;padding:14px 30px;color:#14100a;font-weight:bold;font-size:15px;text-decoration:none;">Complete Payment &rarr;</a>
+       </td></tr>
+      </table>
+      <p style="color:#8d8577;font-size:13px;line-height:1.6;margin:0;">Pay with Gift Card or Cryptocurrency. Your unique reference number is issued at checkout.</p>
+    </td></tr>
+    <tr><td style="padding:22px 32px;border-top:1px solid #2a2317;">
+      <p style="font-size:13px;color:#9a8f7a;margin:0 0 6px;">Need help? WhatsApp us: <a href="https://wa.me/447460033935" style="color:#d4af37;text-decoration:none;">+44 7460 033935</a></p>
+      <p style="font-size:11px;color:#6f675b;margin:0;">&copy; 2026 Amira Aldahab Gifts for You &middot; Sent to {email}</p>
+    </td></tr>
+   </table>
+  </td></tr>
+ </table>
+</body></html>""".format(name=q["name"], gift_big=gift_big, gift_sub=gift_sub,
+                        fee_line=fee_line, fee_note=fee_note, address=q["address"],
+                        email=q["email"])
+    return subject, text, html
+
+
+# rate limit for gift-quote emails: 5 sends / 5 minutes per IP
+_quote_hits = {}
+_quote_lock = threading.Lock()
+
+
+def quote_limited(ip):
+    with _quote_lock:
+        rec = _quote_hits.get(ip)
+        if not rec:
+            return False
+        count, last = rec
+        if time.time() - last > 300:
+            _quote_hits.pop(ip, None)
+            return False
+        return count >= 5
+
+
+def quote_hit(ip):
+    with _quote_lock:
+        count, last = _quote_hits.get(ip, (0, 0.0))
+        if time.time() - last > 300:
+            count = 0
+        _quote_hits[ip] = (count + 1, time.time())
 
 
 # ------------------------------------------------------- sessions & admin
@@ -576,6 +819,25 @@ def api_orders_clear():
         return send_json(403, {"error": "Admin access required"})
     get_store().delete("orders")
     return send_json(200, {"ok": True})
+
+
+# ---------------- gift quote email ----------------
+@app.route("/api/gift-quote", methods=["POST"])
+def api_gift_quote():
+    data = read_json()
+    if data is None:
+        return send_json(400, {"error": "Invalid JSON"})
+    ip = _client_ip()
+    if quote_limited(ip):
+        return send_json(429, {"error": "Too many requests. Try again in a few minutes."})
+    error, quote = validate_quote(data)
+    if error:
+        return send_json(400, {"error": error})
+    subject, text_b, html_b = gift_quote_bodies(quote)
+    sent = send_mail(quote["email"], subject, text_b, html_b)
+    if sent:
+        quote_hit(ip)
+    return send_json(200, {"ok": True, "sent": bool(sent)})
 
 
 # ---------------- static + catch-all ----------------
