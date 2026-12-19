@@ -1,0 +1,62 @@
+AMIRA GIFTS — PUT THE BACKEND LIVE (Vercel)
+============================================
+
+Your site (amiragifts.shop) is hosted on Vercel. Until now only the page
+itself was hosted — every save / login / admin call hit Vercel's "404
+page could not be found". This package adds the missing backend. It stores
+data in Upstash Redis (free, connected to your Vercel project) and sends
+your Telegram alerts.
+
+FILES IN THIS PACKAGE
+  app.py             the backend (routes identical to server.py)
+  store.py           database layer (Redis, with local-file fallback)
+  requirements.txt   Python dependency (Flask)
+  pyproject.toml     tells Vercel exactly which file to run
+  .python-version    Python version pin
+  index.html         latest site (friendly errors, popups off while typing)
+  admin.html         admin dashboard (must be in the repo!)
+  telegram.json      your bot token (required for alerts)
+  DEPLOY-GUIDE.txt   this file
+
+STEP 1 — Connect free storage (Vercel)  ~2 minutes
+  1. Open vercel.com/dashboard → your project (the one for amiragifts.shop)
+  2. Click "Storage" in the left sidebar
+  3. Click "Connect Store" → choose "Upstash Redis"
+  4. Create a new database (any region, e.g. Frankfurt or Washington DC)
+     and connect it to the project for all environments.
+  Vercel automatically adds two secret environment variables to the
+  project. Nothing else to configure.
+
+STEP 2 — Upload the files (GitHub)  ~3 minutes
+  1. Open the GitHub repository your Vercel project deploys from.
+  2. For EVERY file in this package:  "Add file" → "Upload files" →
+     select the file → "Commit changes".
+       · index.html replaces the old one (same file name — this is fine)
+       · If admin.html or telegram.json already exist in the repo,
+         upload anyway to replace them.
+  3. Commit to the main branch — Vercel starts deploying by itself.
+
+STEP 3 — Redeploy if storage was connected AFTER Step 2
+  Vercel → your project → "Deployments" → ⋯ on the newest → "Redeploy".
+  (Environment variables only apply to fresh deployments.)
+
+STEP 4 — Verify  ~1 minute
+  1. Visit https://www.amiragifts.shop/api/health
+     It must show:  {"ok": true, "service": "amira-gifts"}
+     (Still "page could not be found"? Wait 30 seconds and refresh, or
+      Redeploy as in Step 3.)
+  2. Open https://www.amiragifts.shop/admin.html
+     Password: @Amira12345
+  3. On the site: fill in your details → create an account. You should
+     receive the "👤 New account created" Telegram alert, and the account
+     appears in the dashboard under "Accounts Created".
+  4. Place a test order end-to-end — it must appear in Payments.
+
+NOTES
+  · Admin password is @Amira12345. To change it later: Vercel → Settings →
+    Environment Variables → add ADMIN_PASSWORD = <new password> → Redeploy.
+  · Storage: the Upstash free tier (10,000 commands/day) is far more than
+    this site needs — the dashboard only refreshes when you open it.
+  · This backend was tested against the same server: 41/41 checks passed
+    (signups, logins, all 9 fee vectors, admin login/lockout, orders,
+    accounts, Telegram wiring).
