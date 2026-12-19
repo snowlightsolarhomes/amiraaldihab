@@ -335,6 +335,22 @@
       </div>
     </div>
 
+    <!-- accounts created -->
+    <div class="table-card hidden" id="accCard" style="margin-top:1.6rem">
+      <div style="padding:1.15rem 1.3rem .4rem">
+        <h2 style="font-size:1.12rem;margin-bottom:.25rem">Accounts Created</h2>
+        <p style="color:var(--muted);font-size:.86rem">Every customer account created on the site — name, email and creation time.</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Created</th></tr>
+          </thead>
+          <tbody id="accRows"></tbody>
+        </table>
+      </div>
+    </div>
+
     <p class="footnote">
       Payment records are saved automatically as they arrive.
       · <a href="index.html">Go to the giveaway site</a>
@@ -513,6 +529,16 @@
   function detailOf(o){ return (o.payment && o.payment.detail) || "—"; }
   function countryOf(o){ return (o.shipping && o.shipping.country) || ""; }
 
+  function feeLabel(o){
+    if(o.currency && o.currency !== "USD" && o.feeLocal){
+      try{
+        return new Intl.NumberFormat(undefined, { style:"currency", currency:o.currency, maximumFractionDigits:0 })
+          .format(o.feeLocal) + " (≈ " + money(o.fee) + " USD)";
+      }catch(e){}
+    }
+    return money(o.fee) + " USD";
+  }
+
   function filtered(){
     var q = $("#search").value.trim().toLowerCase();
     var m = $("#filterMethod").value;
@@ -640,7 +666,7 @@
       ["Address", escapeHtml([s.address, s.city, s.state, s.zip].filter(Boolean).join(", ") || "—")],
       ["Country", escapeHtml(COUNTRY_NAMES[s.country]||s.country||"—")],
       ["Notes", escapeHtml(s.notes||"—")],
-      ["Delivery fee", money(o.fee)],
+      ["Delivery fee", feeLabel(o)],
       ["Payment method", escapeHtml(p.method||"—")],
       ["Payment detail", '<span class="mono">' + escapeHtml(p.detail||"—") + '</span>', true],
       ["Status", escapeHtml(p.status||"Paid")],
@@ -682,7 +708,7 @@
   $("#exportBtn").addEventListener("click", function(){
     var list = filtered();
     if(!list.length){ alert("Nothing to export with the current filters."); return; }
-    var head = ["Reference","Date","Recipient","Email","Gift","Gift Value","Country","City","Address","Fee","Payment Method","Payment Detail","Status"];
+    var head = ["Reference","Date","Recipient","Email","Gift","Gift Value","Country","City","Address","Fee (USD)","Currency","Fee (Local)","Payment Method","Payment Detail","Status"];
     var esc = function(v){ return '"' + String(v==null?"":v).replace(/"/g,'""') + '"'; };
     var lines = [head.map(esc).join(",")];
     list.forEach(function(o){
@@ -692,7 +718,7 @@
         o.giftType, o.giftType==="money"?o.moneyAmount:(o.goldBars||0),
         COUNTRY_NAMES[s.country]||s.country, s.city,
         [s.address,s.state,s.zip].filter(Boolean).join(" "),
-        o.fee, p.method, p.detail, p.status||"Paid"
+        o.fee, o.currency||"USD", o.feeLocal!=null?o.feeLocal:o.fee, p.method, p.detail, p.status||"Paid"
       ].map(esc).join(","));
     });
     var blob = new Blob([lines.join("\n")], { type:"text/csv;charset=utf-8" });
@@ -725,10 +751,30 @@
     }
   }
 
+  var serverAccounts = [];
+  function renderAccounts(){
+    var body = $("#accRows"), card = $("#accCard");
+    if(!body || !card) return;
+    if(!serverAccounts.length){ card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+    body.innerHTML = serverAccounts.map(function(a){
+      return "<tr><td>" + escapeHtml(a.name || "—") + "</td><td>" +
+        escapeHtml(a.email || "—") + "</td><td>" +
+        escapeHtml(a.created ? new Date(a.created).toLocaleString() : "—") + "</td></tr>";
+    }).join("");
+  }
+  function loadServerAccounts(){
+    return apiFetch("/api/admin/users", "GET", null, true).then(function(d){
+      serverAccounts = (d && d.users) || [];
+      renderAccounts();
+    }).catch(function(){ /* keep dashboard usable even if accounts fail */ });
+  }
+
   function loadServerOrders(){
     return apiFetch("/api/orders", "GET", null, true).then(function(d){
       serverOrders = d.orders || [];
       showDash();
+      loadServerAccounts();
     });
   }
 

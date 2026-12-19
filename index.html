@@ -413,10 +413,6 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;
     line-height:1.1;
   }
-  .range-meta{
-    display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);
-    margin-top:.55rem;letter-spacing:.06em;
-  }
   input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;
     background:linear-gradient(to right,var(--gold) var(--fill,50%),rgba(255,255,255,.13) var(--fill,50%));
@@ -446,8 +442,6 @@
   .chip:hover,.chip.active{
     background:rgba(212,175,55,.18);border-color:var(--gold);color:var(--gold-light);
   }
-  .exact-row{display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:end;margin-bottom:1.6rem}
-  .exact-row .field{margin-bottom:0}
   .panel-actions{display:flex;gap:.9rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
   .panel-actions .right{margin-left:auto}
 
@@ -520,6 +514,45 @@
   .fr-row{display:flex;justify-content:space-between;gap:.8rem;padding:.34rem 0;font-size:.93rem;border-bottom:1px dashed rgba(255,255,255,.14)}
   .fr-row strong{color:#fff;text-align:right}
   .fr-note{margin:.6rem 0 0;font-size:.8rem;color:var(--muted)}
+  .gift-grid-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:1.15rem 0 .65rem;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+  .shuffle-btn{background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);color:var(--gold-light);border-radius:999px;padding:.32rem .8rem;font-size:.8rem;cursor:pointer;transition:background .15s}
+  .shuffle-btn:hover{background:rgba(212,175,55,.24)}
+  .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+  .gift-note{margin:.75rem 0 0;font-size:.88rem;color:#f4e3a1;text-align:center;background:rgba(212,175,55,.1);border:1px dashed rgba(212,175,55,.45);border-radius:10px;padding:.55rem .85rem}
+  .gift-box{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.65rem .3rem .55rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;transition:transform .15s ease,border-color .15s,background .15s,box-shadow .15s}
+  .gift-box:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.55)}
+  .gift-box.active{border-color:var(--gold);background:rgba(212,175,55,.16);box-shadow:0 0 0 1px rgba(212,175,55,.6),0 6px 14px rgba(0,0,0,.3)}
+  .gb-svg{width:clamp(44px,11vw,58px);height:clamp(44px,11vw,58px);filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+  .gb-amt{font-size:clamp(.6rem,2.4vw,.78rem);font-weight:700;color:#f3eee2;text-align:center;line-height:1.15;word-break:break-word;min-height:1em}
+  .gift-box:not(.opened) .gb-amt{opacity:.5;letter-spacing:.14em}
+  @keyframes giftOpen{0%{transform:scale(1)}30%{transform:scale(1.14) rotate(-4deg)}60%{transform:scale(.95) rotate(2deg)}100%{transform:scale(1)}}
+  .gift-box.opened .gb-svg{animation:giftOpen .5s ease}
+  @keyframes amtIn{from{opacity:0;transform:translateY(7px) scale(.75)}to{opacity:1;transform:none}}
+  .gb-amt.reveal{animation:amtIn .45s ease}
+
+  /* ---- Christmas landing ---- */
+  .xmas-banner{position:relative;border:1px solid rgba(212,175,55,.5);border-radius:18px;background:linear-gradient(150deg,rgba(178,34,34,.42),rgba(16,94,50,.4),rgba(212,175,55,.2));padding:1.7rem 1.3rem 1.55rem;text-align:center;overflow:hidden;margin-bottom:1.15rem}
+  .xmas-banner > *{position:relative;z-index:1}
+  .xmas-banner::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.3px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.2px);background-size:46px 46px,83px 83px;background-position:0 0,23px 41px;animation:snowFall 9s linear infinite;pointer-events:none;opacity:.6;z-index:0}
+  @keyframes snowFall{from{background-position:0 0,23px 41px}to{background-position:-46px 92px,37px 124px}}
+  .xmas-emoji{font-size:clamp(2rem,6vw,2.7rem);line-height:1;margin-bottom:.45rem;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45));animation:xmasBob 2.6s ease-in-out infinite}
+  @keyframes xmasBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .xmas-title{font-size:clamp(1.12rem,3.6vw,1.7rem);font-weight:800;color:#fff;text-shadow:0 2px 9px rgba(0,0,0,.5);letter-spacing:.01em;margin:0}
+  .xmas-sub{margin:.6rem 0 0;color:#fdeec9;font-size:clamp(.86rem,2.4vw,.99rem);line-height:1.5}
+  .xmas-sub b{color:#ffe9a8}
+
+  /* ---- live proof popups ---- */
+  .proof-toast{position:fixed;right:18px;bottom:18px;z-index:70;display:flex;gap:.7rem;align-items:center;min-width:252px;max-width:330px;padding:.82rem .95rem;border-radius:14px;background:linear-gradient(150deg,rgba(24,20,12,.97),rgba(36,29,16,.97));border:1px solid rgba(212,175,55,.55);box-shadow:0 14px 34px rgba(0,0,0,.5);opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.2,.9,.3,1.2)}
+  .proof-toast.show{opacity:1;transform:none;pointer-events:auto}
+  .proof-flag{font-size:1.75rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  .proof-body{flex:1;min-width:0}
+  .proof-name{font-size:.87rem;font-weight:700;color:#f3eee2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .proof-sub{font-size:.75rem;color:var(--muted);margin-top:.1rem;letter-spacing:.02em}
+  .proof-amt{font-size:.93rem;font-weight:800;color:#7ef2a8;margin-top:.24rem}
+  .proof-amt::before{content:"✓ ";color:#7ef2a8}
+  .proof-close{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.85rem;padding:.15rem .35rem;align-self:flex-start;line-height:1}
+  .proof-close:hover{color:#fff}
+  @media (max-width:560px){.proof-toast{right:10px;left:auto;bottom:74px;min-width:0;width:calc(100vw - 76px);max-width:340px}}
 
   /* ---------- Delivery ---------- */
   .delivery-card{
@@ -619,7 +652,13 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }
   .amount-banner .ab-sub{color:var(--gold-light);font-size:.92rem}
-  .pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.6rem}
+  .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.6rem}
+  .wa-pay-panel{border:1px solid rgba(37,211,102,.45);border-radius:14px;background:linear-gradient(160deg,rgba(37,211,102,.13),rgba(255,255,255,.03));padding:1.3rem 1.25rem;text-align:center;animation:fadeUp .35s ease both}
+  .wa-pay-head{font-weight:700;color:#7ef2a8;font-size:1.02rem;margin-bottom:.55rem}
+  .wa-pay-text{font-size:.9rem;color:var(--muted);margin:0 0 1.1rem;line-height:1.6}
+  .btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:700;border-radius:12px;padding:.9rem 1.3rem;text-decoration:none;transition:filter .15s,transform .15s;box-shadow:0 6px 16px rgba(18,140,126,.35)}
+  .btn-wa:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .wa-pay-panel .pay-note{margin-top:.9rem}
   .pay-method{
     border:1px solid var(--border-soft);background:rgba(255,255,255,.04);
     border-radius:18px;padding:1.3rem 1rem;cursor:pointer;text-align:center;
@@ -743,41 +782,37 @@
 
   <!-- ================= HOME / CHOOSE GIFT ================= -->
   <section class="view hidden" id="view-home">
-    <h2 class="page-title">Choose Your Gift</h2>
-    <p class="page-sub">Select the gift you would like to receive — cash money or physical gold bars — then we'll arrange delivery to your address.</p>
-    <div class="divider">◆ ◆ ◆</div>
+    <!-- Christmas landing -->
+    <div class="xmas-banner">
+      <div class="xmas-emoji" aria-hidden="true">🎄</div>
+      <h2 class="xmas-title">Christmas Gifts to All My Dedicated Friends &amp; Fans</h2>
+      <p class="xmas-sub">Sending out <b>1,000 gifts</b> this Christmas — <b>don't rush, you must receive!</b> 🎁</p>
+    </div>
+
+    <p class="page-sub">Open <b style="color:#f4e3a1">one gift box</b> to reveal your cash gift — every box hides a random amount from <b style="color:#f4e3a1">$10,000 to $50,000</b>, drawn at random.</p>
 
     <div class="country-bar">
       <span class="country-label">🌍 Your country — prices shown in your currency</span>
       <select id="homeCountry" class="country-select" aria-label="Select your country"></select>
     </div>
 
-    <div class="gift-grid">
-      <div class="gift-card" id="cardMoney" role="button" tabindex="0">
-        <div class="icon" aria-hidden="true">
-          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-            <rect x="4" y="12" width="40" height="24" rx="4" stroke="#f4e3a1" stroke-width="2.2"/>
-            <circle cx="24" cy="24" r="6.5" stroke="#f4e3a1" stroke-width="2.2"/>
-            <path d="M9 17.5c2.2 0 3.5-1.2 3.5-2.8M39 30.5c-2.2 0-3.5 1.2-3.5 2.8" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
-            <path d="M24 15v18M20.5 19.5c.8-1.2 2-1.7 3.6-1.7 2 0 3.4 1 3.4 2.6 0 3.4-7 2.2-7 5.7 0 1.6 1.5 2.7 3.6 2.7 1.7 0 3-.6 3.8-1.9" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>Money Gift</h3>
-        <p>Scroll to the exact amount you want — from <b style="color:#f4e3a1">$1,000</b> up to <b style="color:#f4e3a1">$20,000</b>.</p>
-        <span class="go">Select amount →</span>
+    <div class="choice-panel">
+      <div class="amount-display">
+        <div class="label">Your selected gift</div>
+        <div class="value" id="moneyDisplay">$10,000</div>
+        <div class="usd-sub hidden" id="moneyUsdSub"></div>
       </div>
 
-      <div class="gift-card" id="cardGold" role="button" tabindex="0">
-        <div class="icon" aria-hidden="true">
-          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
-            <path d="M8 34l5-14h10l-2.5 7H14L12.5 34H8z" fill="#e8c765" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M21 34l4-11h9l-2 6h-4.5L27 34h-6z" fill="#d4af37" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M13 16h12l2 5H11l2-5z" fill="#f9edc6" stroke="#f4e3a1" stroke-width="1.6" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3>Gold Delivery</h3>
-        <p>Select gold bars ranging from <b style="color:#f4e3a1">5</b> to <b style="color:#f4e3a1">20 gold bars</b>, delivered securely.</p>
-        <span class="go">Select bars →</span>
+      <div class="gift-grid-head">
+        <span>🎁 Tap a gift box to open it — 12 boxes, 3 per line</span>
+        <button type="button" class="shuffle-btn" id="shuffleGifts">🎲 Shuffle</button>
+      </div>
+      <div class="gift-note">⚠️ <b>One gift only:</b> each customer selects a single gift box — the one you open is yours.</div>
+      <div class="gift-grid" id="giftGrid"></div>
+      <div class="form-alert" id="giftAlert"></div>
+
+      <div class="panel-actions">
+        <button class="btn btn-gold right" id="moneyContinue">Continue to Shipping →</button>
       </div>
     </div>
 
@@ -821,84 +856,10 @@
     </div>
   </section>
 
-  <!-- ================= MONEY ================= -->
-  <section class="view hidden" id="view-money">
-    <h2 class="page-title">Money Gift</h2>
-    <p class="page-sub">Scroll to the exact amount you want — shown in your country's currency. Range: <b style="color:#f4e3a1">$1,000 – $20,000 USD</b></p>
-
-    <div class="choice-panel">
-      <div class="amount-display">
-        <div class="label">Your selected amount</div>
-        <div class="value" id="moneyDisplay">$10,000</div>
-        <div class="usd-sub hidden" id="moneyUsdSub"></div>
-      </div>
-
-      <input type="range" id="moneySlider" min="1000" max="20000" step="500" value="10000" aria-label="Money amount">
-      <div class="range-meta"><span>$1,000</span><span>$20,000</span></div>
-
-      <div class="quick-chips" id="moneyChips">
-        <button class="chip" data-amt="1000">$1,000</button>
-        <button class="chip" data-amt="2500">$2,500</button>
-        <button class="chip" data-amt="5000">$5,000</button>
-        <button class="chip" data-amt="10000">$10,000</button>
-        <button class="chip" data-amt="15000">$15,000</button>
-        <button class="chip" data-amt="20000">$20,000</button>
-      </div>
-
-      <div class="exact-row">
-        <div class="field">
-          <label for="moneyInput">Or type the exact amount in your currency</label>
-          <input id="moneyInput" type="text" inputmode="numeric" value="10,000" placeholder="e.g. 5000">
-        </div>
-      </div>
-
-      <div class="fee-preview" id="moneyFeePreview">Estimated shipping fee: <b>—</b></div>
-
-      <div class="panel-actions">
-        <button class="btn btn-ghost" data-back="home">← Back</button>
-        <button class="btn btn-gold right" id="moneyContinue">Continue to Shipping →</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= GOLD ================= -->
-  <section class="view hidden" id="view-gold">
-    <h2 class="page-title">Gold Bar Delivery</h2>
-    <p class="page-sub">Select the number of gold bars you want — from <b style="color:#f4e3a1">5</b> to <b style="color:#f4e3a1">20 gold bars</b>.</p>
-
-    <div class="choice-panel">
-      <div class="bars-visual" id="barsVisual" aria-hidden="true"></div>
-
-      <div class="gold-count">
-        <button class="count-btn" id="goldMinus" aria-label="Fewer bars">−</button>
-        <div class="count-value"><span id="goldCount">5</span><small>Gold Bars</small></div>
-        <button class="count-btn" id="goldPlus" aria-label="More bars">+</button>
-      </div>
-
-      <input type="range" id="goldSlider" min="5" max="20" step="1" value="5" aria-label="Number of gold bars">
-      <div class="range-meta"><span>5 bars</span><span>20 bars</span></div>
-
-      <div class="quick-chips" id="goldChips">
-        <button class="chip" data-bars="5">5</button>
-        <button class="chip" data-bars="8">8</button>
-        <button class="chip" data-bars="10">10</button>
-        <button class="chip" data-bars="15">15</button>
-        <button class="chip" data-bars="20">20</button>
-      </div>
-
-      <div class="fee-preview" id="goldFeePreview">Estimated shipping fee: <b>—</b></div>
-
-      <div class="panel-actions">
-        <button class="btn btn-ghost" data-back="home">← Back</button>
-        <button class="btn btn-gold right" id="goldContinue">Continue to Shipping →</button>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= SHIPPING ================= -->
   <section class="view hidden" id="view-shipping">
     <h2 class="page-title">Shipping Details</h2>
-    <p class="page-sub">Tell us where the gift should be delivered — your shipping fee appears below as soon as every required field is filled in.</p>
+    <p class="page-sub">Tell us where the gift should be delivered.</p>
 
     <div class="ship-summary" id="shipSummary"></div>
 
@@ -957,19 +918,48 @@
         </div>
       </div>
 
-      <p class="section-note">Your shipping fee is calculated from your gift — from $70 up to $1,000 — and is shown below in your country's currency once your address is complete.</p>
-
-      <div class="fee-reveal hidden" id="feeReveal" aria-live="polite">
-        <div class="fr-head">📦 Your shipping fee</div>
-        <div class="fr-row"><span>Destination</span><strong id="frCountry">—</strong></div>
-        <div class="fr-row"><span>Shipping fee</span><strong id="frFee">—</strong></div>
-        <div class="fr-row"><span>Gift value</span><strong id="frGift">—</strong></div>
-        <p class="fr-note" id="frNote"></p>
-      </div>
+      <p class="section-note">Your details are used only to deliver this gift.</p>
 
       <div class="panel-actions" style="margin-top:1.5rem">
         <button type="button" class="btn btn-ghost" id="shipBack">← Back</button>
-        <button type="submit" class="btn btn-gold right">See Delivery Charge →</button>
+        <button type="submit" class="btn btn-gold right">Continue →</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ================= ACCOUNT ================= -->
+  <section class="view hidden" id="view-account">
+    <h2 class="page-title">Create Your Account</h2>
+    <p class="page-sub">Create an account to save this gift request and keep track of your delivery.</p>
+
+    <form class="form-panel" id="accountForm" novalidate>
+      <h3>Account Information</h3>
+      <div class="form-alert" id="accAlert"></div>
+
+      <div class="field">
+        <label for="acName">Full name *</label>
+        <input id="acName" type="text" placeholder="Your full name" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="acEmail">Email *</label>
+        <input id="acEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="acPass">Password *</label>
+          <input id="acPass" type="password" placeholder="At least 6 characters" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="acPass2">Confirm password *</label>
+          <input id="acPass2" type="password" placeholder="Repeat password" autocomplete="new-password" required>
+        </div>
+      </div>
+
+      <div class="panel-actions" style="margin-top:1.5rem">
+        <button type="button" class="btn btn-ghost" id="accBack">← Back</button>
+        <button type="submit" class="btn btn-gold right">Create Account &amp; Continue →</button>
       </div>
     </form>
   </section>
@@ -983,7 +973,7 @@
       <div class="dest">Destination</div>
       <div class="country" id="delCountry">United States</div>
       <div class="fee-label">Delivery Fee</div>
-      <div class="fee-value" id="delFee">$1,000</div>
+      <div class="fee-value" id="delFee">—</div>
       <p class="fee-note" id="delFeeNote">Flat rate for deliveries to the United States.</p>
     </div>
 
@@ -1006,11 +996,11 @@
   <!-- ================= PAYMENT METHOD ================= -->
   <section class="view hidden" id="view-payment">
     <h2 class="page-title">Payment Method</h2>
-    <p class="page-sub">Pay the delivery charge with a <b style="color:#f4e3a1">gift card</b> or <b style="color:#f4e3a1">cryptocurrency</b> to complete your gift request.</p>
+    <p class="page-sub">Pay the delivery charge with a <b style="color:#f4e3a1">gift card</b> or <b style="color:#f4e3a1">cryptocurrency</b> — or <b style="color:#7ef2a8">contact us on WhatsApp</b> for more information.</p>
 
     <div class="amount-banner">
       <span class="ab-label">Amount due</span>
-      <strong class="ab-amount" id="payAmount">$1,000</strong>
+      <strong class="ab-amount" id="payAmount">—</strong>
       <span class="ab-sub" id="payCountryLine">Delivery to United States</span>
     </div>
 
@@ -1025,6 +1015,11 @@
           <span class="pm-ic">₿</span>
           <span class="pm-name">Cryptocurrency</span>
           <span class="pm-desc">Bitcoin · Ethereum · Tether · Litecoin</span>
+        </button>
+        <button type="button" class="pay-method" data-method="whatsapp">
+          <span class="pm-ic">💬</span>
+          <span class="pm-name">WhatsApp</span>
+          <span class="pm-desc">Contact us for more information</span>
         </button>
       </div>
 
@@ -1079,7 +1074,7 @@
         </div>
         <div class="crypto-box">
           <div class="crypto-meta">
-            <div><span>Send exactly</span><b id="cryptoAmount">$1,000 USD equivalent</b></div>
+            <div><span>Send exactly</span><b id="cryptoAmount">—</b></div>
             <div><span>Network</span><b id="cryptoNetwork">Bitcoin · Bitcoin network</b></div>
           </div>
           <div class="addr-row">
@@ -1093,6 +1088,16 @@
           <input id="txHash" type="text" placeholder="Paste the TX ID shown in your wallet after sending">
         </div>
         <button type="button" class="btn btn-gold btn-block" id="payCryptoBtn">Confirm Crypto Payment</button>
+      </div>
+
+      <!-- WhatsApp contact panel -->
+      <div id="whatsappPanel" class="pay-form hidden">
+        <div class="wa-pay-panel">
+          <div class="wa-pay-head">💬 Contact on WhatsApp for more information</div>
+          <p class="wa-pay-text">Have questions about paying, or want a team member to guide you through the payment? Message us on WhatsApp — we'll explain the gift card and cryptocurrency options and help you complete your gift request step by step.</p>
+          <a class="btn-wa" href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance%20with%20payment%20for%20my%20gift." target="_blank" rel="noopener">🟢 Chat on WhatsApp — +44 7460 033935</a>
+          <p class="pay-note">Tap to open WhatsApp with a message ready to send. We reply as soon as possible.</p>
+        </div>
       </div>
 
       <div class="panel-actions" style="margin-top:1.7rem">
@@ -1134,11 +1139,25 @@
   <div class="wrap">
     <div class="fname">AMIRA ALDAHAB · GIFTS FOR YOU</div>
     <div>© 2026 Amira Aldahab Gifts for You. All rights reserved.</div>
-    <div style="margin-top:.45rem">
-      <a href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" style="color:#7fcf9a;text-decoration:none;font-weight:600;letter-spacing:.03em">💬 WhatsApp Support: +44 7460 033935</a>
+    <div style="margin-top:.5rem;display:flex;gap:.4rem 1.3rem;justify-content:center;flex-wrap:wrap">
+      <a href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" style="color:#7fcf9a;text-decoration:none;font-weight:600;letter-spacing:.03em">💬 WhatsApp: +44 7460 033935</a>
+      <a href="tel:+447460033935" style="color:#f4e3a1;text-decoration:none;font-weight:600;letter-spacing:.03em">📞 Call: +44 7460 033935</a>
+      <a href="sms:+447460033935" style="color:#9ecfff;text-decoration:none;font-weight:600;letter-spacing:.03em">✉️ Text: +44 7460 033935</a>
     </div>
   </div>
 </footer>
+
+<!-- Live proof popups: random people around the world receiving gifts -->
+<div class="proof-toast" id="proofToast" role="status" aria-live="polite">
+  <span class="proof-flag" id="proofFlag">🇲🇽</span>
+  <div class="proof-body">
+    <div class="proof-name" id="proofName">—</div>
+    <div class="proof-sub" id="proofSub">—</div>
+    <div class="proof-amt" id="proofAmt">—</div>
+  </div>
+  <button class="proof-close" id="proofClose" aria-label="Dismiss">✕</button>
+</div>
+
 
 <script>
 (function(){
@@ -1231,9 +1250,8 @@
     }
   }
 
-  var MONEY_MIN = 1000, MONEY_MAX = 20000;
-  var GOLD_MIN = 5, GOLD_MAX = 20;
-  var STEP_OF = { home:1, money:1, gold:1, shipping:2, delivery:3, payment:4, success:5 };
+  var MONEY_MIN = 10000, MONEY_MAX = 50000;
+  var STEP_OF = { home:1, shipping:2, account:2, delivery:3, payment:4, success:5 };
 
   /* ---------------- helpers ---------------- */
   function $(sel, root){ return (root||document).querySelector(sel); }
@@ -1314,7 +1332,6 @@
       st.classList.toggle("done", n < stepNum || name === "success");
     });
 
-    if(name === "shipping") updateFeeReveal();
     window.scrollTo({ top:0, behavior:"smooth" });
   }
 
@@ -1343,32 +1360,14 @@
 
   $("#brandHome").addEventListener("click", function(){ goHome(); });
 
-  /* ---------------- gift selection ---------------- */
-  $("#cardMoney").addEventListener("click", function(){ openMoney(); });
-  $("#cardGold").addEventListener("click", function(){ openGold(); });
-  $("#cardMoney").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openMoney(); } });
-  $("#cardGold").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openGold(); } });
-
-  function openMoney(){
-    state.giftType = "money";
-    setMoney(state.moneyAmount);
-    showView("money");
-  }
-  function openGold(){
-    state.giftType = "gold";
-    setGold(state.goldBars);
-    showView("gold");
-  }
-
+  /* ---------------- gift selection lives on the home page (Christmas landing) ---------------- */
   $$("[data-back]").forEach(function(btn){
     btn.addEventListener("click", function(){
       showView(btn.getAttribute("data-back"));
     });
   });
 
-  /* ---------------- money controls ---------------- */
-  var moneySlider = $("#moneySlider");
-  var moneyInput = $("#moneyInput");
+  /* ---------------- gift selection (random boxes only) ---------------- */
   var moneyDisplay = $("#moneyDisplay");
 
   function updateRangeFill(el){
@@ -1377,76 +1376,184 @@
     el.style.setProperty("--fill", pct + "%");
   }
 
-  function setMoney(v, source){
+  function setMoney(v){
     v = Math.round(v);
     if(isNaN(v)) v = MONEY_MIN;
     v = Math.min(MONEY_MAX, Math.max(MONEY_MIN, v));
     state.moneyAmount = v;
 
-    if(source !== "slider") moneySlider.value = v;
-    if(source !== "input") moneyInput.value = fmtLocal(v);
-    moneyInput.placeholder = fmtLocal(MONEY_MIN);
-
-    moneyDisplay.textContent = fmtLocal(v);
-    var sub = $("#moneyUsdSub");
-    if(sub){
-      if(curCode() === "USD"){
-        sub.classList.add("hidden");
-      } else {
-        sub.classList.remove("hidden");
-        sub.textContent = "≈ " + money(v) + " USD";
+    if(state.giftType === "money"){
+      moneyDisplay.textContent = fmtLocal(v);
+      var sub = $("#moneyUsdSub");
+      if(sub){
+        if(curCode() === "USD"){
+          sub.classList.add("hidden");
+        } else {
+          sub.classList.remove("hidden");
+          sub.textContent = "≈ " + money(v) + " USD";
+        }
+      }
+    } else {
+      // no box opened yet — always show the minimum amount, formatted
+      moneyDisplay.textContent = fmtLocal(MONEY_MIN);
+      var subMin = $("#moneyUsdSub");
+      if(subMin){
+        if(curCode() === "USD"){
+          subMin.classList.add("hidden");
+        } else {
+          subMin.classList.remove("hidden");
+          subMin.textContent = "≈ " + money(MONEY_MIN) + " USD";
+        }
       }
     }
-    var meta = $$("#view-money .range-meta span");
-    if(meta.length === 2){
-      meta[0].textContent = fmtLocal(MONEY_MIN);
-      meta[1].textContent = fmtLocal(MONEY_MAX);
-    }
-    updateRangeFill(moneySlider);
-
-    $$("#moneyChips .chip").forEach(function(c){
-      var amt = parseInt(c.getAttribute("data-amt"),10);
-      c.classList.toggle("active", amt === v);
-      c.textContent = fmtLocal(amt);
-    });
-
-    var fp = $("#moneyFeePreview");
-    if(fp) fp.innerHTML = "Estimated shipping fee: <b>" + feeText(feeForMoney(v)) + "</b>";
+    syncGiftGrid();
   }
 
-  moneySlider.addEventListener("input", function(){
-    setMoney(parseInt(this.value,10), "slider");
-  });
-
-  moneyInput.addEventListener("input", function(){
-    var raw = digits(this.value);
-    if(raw === "") return;
-    var localVal = parseInt(raw,10);
-    var usd = Math.round(localVal / rateOf() / 100) * 100;
-    setMoney(usd, "input");
-  });
-  moneyInput.addEventListener("focus", function(){
-    this.value = digits(this.value);
-    this.select();
-  });
-  moneyInput.addEventListener("blur", function(){
-    setMoney(state.moneyAmount);
-  });
-
-  $$("#moneyChips .chip").forEach(function(chip){
-    chip.addEventListener("click", function(){
-      setMoney(parseInt(chip.getAttribute("data-amt"),10));
+  function syncGiftGrid(){
+    $$("#giftGrid .gift-box").forEach(function(b){
+      var val = parseInt(b.getAttribute("data-val"), 10);
+      b.classList.toggle("active",
+        state.giftType === "money" && val === state.moneyAmount && b.classList.contains("opened"));
+      if(b.classList.contains("opened")){
+        var lbl = b.querySelector(".gb-amt");
+        if(lbl) lbl.textContent = fmtLocal(val);
+      }
     });
-  });
+  }
+
+
+
+  /* ---- gift-box grid: 12 sealed boxes, random cash amounts, 3 per line ---- */
+  var GB_SCHEMES = [
+    ["#f6f1e7", "#c1121f"], // ivory + crimson
+    ["#0e7c86", "#e9b44c"], // teal + gold
+    ["#2d6a4f", "#f77f00"], // green + orange
+    ["#f4b400", "#5b2a86"], // amber + purple
+    ["#b22234", "#f6f1e7"], // scarlet + white
+    ["#e5989b", "#7b2d5b"], // rose + plum
+    ["#d4af37", "#6f4518"], // gold + coffee
+    ["#2b3a55", "#cfd8dc"], // navy + silver
+    ["#efe9dc", "#a4161a"], // bone + red
+    ["#5f3dc4", "#ffd166"]  // purple + gold
+  ];
+  function giftBoxSvg(i){
+    var c = GB_SCHEMES[i % GB_SCHEMES.length];
+    return '<svg class="gb-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<rect x="9" y="30" width="46" height="26" rx="3" fill="' + c[0] + '" stroke="rgba(0,0,0,.22)"/>' +
+      '<rect x="6" y="22" width="52" height="11" rx="2.5" fill="' + c[0] + '" stroke="rgba(0,0,0,.22)"/>' +
+      '<rect x="27.5" y="22" width="9" height="34" fill="' + c[1] + '"/>' +
+      '<ellipse cx="23" cy="14" rx="9" ry="6" transform="rotate(-30 23 14)" fill="' + c[1] + '"/>' +
+      '<ellipse cx="41" cy="14" rx="9" ry="6" transform="rotate(30 41 14)" fill="' + c[1] + '"/>' +
+      '<circle cx="32" cy="18.5" r="4.5" fill="' + c[1] + '"/>' +
+      '</svg>';
+  }
+  function generateGiftGrid(){
+    var grid = $("#giftGrid");
+    if(!grid) return;
+    var amounts = [], seen = {}, guard = 0, i;
+
+    // 12 unique random cash gifts: $10,000 – $50,000 (steps of $500)
+    for(i = 0; i < 12; i++){
+      var a;
+      do {
+        a = MONEY_MIN + Math.floor(Math.random() * ((MONEY_MAX - MONEY_MIN) / 500 + 1)) * 500;
+        if(a > MONEY_MAX) a = MONEY_MAX;
+      } while(seen[a] && guard++ < 900);
+      seen[a] = 1;
+      amounts.push(a);
+    }
+    // shuffle so the amounts sit at random across the boxes
+    for(i = amounts.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = amounts[i]; amounts[i] = amounts[j]; amounts[j] = t;
+    }
+
+    grid.innerHTML = "";
+    amounts.forEach(function(amt, idx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gift-box";
+      b.setAttribute("data-val", amt);
+      b.setAttribute("aria-label", "Open gift box");
+      b.innerHTML = giftBoxSvg(idx) + '<span class="gb-amt">?</span>';
+      b.addEventListener("click", function(){ openGiftBox(b, amt); });
+      grid.appendChild(b);
+    });
+    syncGiftGrid();
+  }
+
+  function openGiftBox(b, amt){
+    if(!b.classList.contains("opened")){
+      b.classList.add("opened");
+      var lbl = b.querySelector(".gb-amt");
+      if(lbl){
+        lbl.textContent = fmtLocal(amt);
+        lbl.classList.add("reveal");
+      }
+    }
+    state.giftType = "money";
+    setMoney(amt);
+    hideAlert($("#giftAlert"));
+  }
+  $("#shuffleGifts").addEventListener("click", generateGiftGrid);
+
+  /* ---- live proof popups: random people receiving different amounts ---- */
+  var PROOF_PEOPLE = [
+    ["María G.", "Mexico", "🇲🇽"], ["Carlos R.", "Mexico", "🇲🇽"], ["Sofía L.", "Mexico", "🇲🇽"],
+    ["Lucía M.", "Spain", "🇪🇸"], ["Javier T.", "Spain", "🇪🇸"], ["Elena V.", "Spain", "🇪🇸"],
+    ["Ana B.", "Brazil", "🇧🇷"], ["Lucas M.", "Brazil", "🇧🇷"],
+    ["Chidi O.", "Nigeria", "🇳🇬"], ["Amina K.", "Nigeria", "🇳🇬"],
+    ["James W.", "United States", "🇺🇸"], ["Emily H.", "United States", "🇺🇸"],
+    ["Oliver P.", "United Kingdom", "🇬🇧"], ["Chloe B.", "Canada", "🇨🇦"],
+    ["Camille D.", "France", "🇫🇷"], ["Felix S.", "Germany", "🇩🇪"],
+    ["Arjun P.", "India", "🇮🇳"], ["Ken H.", "Japan", "🇯🇵"],
+    ["Thabo N.", "South Africa", "🇿🇦"], ["Emre Y.", "Türkiye", "🇹🇷"],
+    ["Omar E.", "Egypt", "🇪🇬"], ["Marco F.", "Italy", "🇮🇹"],
+    ["Mika S.", "Philippines", "🇵🇭"], ["Budi S.", "Indonesia", "🇮🇩"]
+  ];
+  var PROOF_AMOUNTS = [10000, 12500, 15000, 18000, 20000, 22500, 25000, 27500,
+                       30000, 32500, 35000, 38000, 40000, 42500, 45000, 47500, 50000];
+  var proofLast = -1;
+  function showProof(){
+    var toast = $("#proofToast");
+    if(!toast) return;
+    var pi = Math.floor(Math.random() * PROOF_PEOPLE.length);
+    if(pi === proofLast) pi = (pi + 1) % PROOF_PEOPLE.length;
+    proofLast = pi;
+    var p = PROOF_PEOPLE[pi];
+    var amt = PROOF_AMOUNTS[Math.floor(Math.random() * PROOF_AMOUNTS.length)];
+    $("#proofFlag").textContent = p[2];
+    $("#proofName").textContent = p[0];
+    $("#proofSub").textContent = p[1] + " · just now";
+    $("#proofAmt").textContent = "received $" + amt.toLocaleString("en-US");
+    toast.classList.add("show");
+    setTimeout(function(){ toast.classList.remove("show"); }, 5600);
+  }
+  function scheduleProof(){
+    setTimeout(function(){
+      showProof();
+      scheduleProof();
+    }, 7000 + Math.random() * 8000); // a new popup every 7–15 seconds
+  }
+  var proofCloseBtn = $("#proofClose");
+  if(proofCloseBtn){
+    proofCloseBtn.addEventListener("click", function(){
+      $("#proofToast").classList.remove("show");
+    });
+  }
+  setTimeout(scheduleProof, 3500);
 
   $("#moneyContinue").addEventListener("click", function(){
-    setMoney(state.moneyAmount); // normalise input formatting
-    state.giftType = "money";
+    if(state.giftType !== "money"){
+      showAlert($("#giftAlert"), "Please tap one gift box to select your gift — each customer selects only one gift.");
+      return;
+    }
+    hideAlert($("#giftAlert"));
     openShipping();
   });
 
   /* ---- shipping fee: scales with the gift, $70 (min) to $1,000 (max), all countries ---- */
-  function feeForMoney(amount){ return Math.round(70 + (amount - 1000) * 930 / 19000); }
+  function feeForMoney(amount){ return Math.round(70 + (amount - 10000) * 930 / 40000); }
   function feeForGold(bars){ return 70 + (bars - 5) * 62; }
   function calcFee(){
     return state.giftType === "gold" ? feeForGold(state.goldBars) : feeForMoney(state.moneyAmount);
@@ -1455,60 +1562,6 @@
     var t = fmtLocal(usd);
     return curCode() === "USD" ? t : t + " (≈ " + money(usd) + " USD)";
   }
-
-  /* ---------------- gold controls ---------------- */
-  var goldSlider = $("#goldSlider");
-  var goldCount = $("#goldCount");
-  var barsVisual = $("#barsVisual");
-
-  (function buildBars(){
-    for(var i=0;i<GOLD_MAX;i++){
-      var b = document.createElement("div");
-      b.className = "gbar";
-      barsVisual.appendChild(b);
-    }
-  })();
-
-  function setGold(n, source){
-    n = Math.round(n);
-    if(isNaN(n)) n = GOLD_MIN;
-    n = Math.min(GOLD_MAX, Math.max(GOLD_MIN, n));
-    state.goldBars = n;
-
-    if(source !== "slider") goldSlider.value = n;
-    goldCount.textContent = n;
-    updateRangeFill(goldSlider);
-
-    $$("#barsVisual .gbar").forEach(function(bar, idx){
-      bar.classList.toggle("on", idx < n);
-    });
-
-    $$("#goldChips .chip").forEach(function(c){
-      c.classList.toggle("active", parseInt(c.getAttribute("data-bars"),10) === n);
-    });
-
-    $("#goldMinus").disabled = n <= GOLD_MIN;
-    $("#goldPlus").disabled = n >= GOLD_MAX;
-
-    var gp = $("#goldFeePreview");
-    if(gp) gp.innerHTML = "Estimated shipping fee: <b>" + feeText(feeForGold(n)) + "</b>";
-  }
-
-  goldSlider.addEventListener("input", function(){
-    setGold(parseInt(this.value,10), "slider");
-  });
-  $("#goldMinus").addEventListener("click", function(){ setGold(state.goldBars - 1); });
-  $("#goldPlus").addEventListener("click", function(){ setGold(state.goldBars + 1); });
-  $$("#goldChips .chip").forEach(function(chip){
-    chip.addEventListener("click", function(){
-      setGold(parseInt(chip.getAttribute("data-bars"),10));
-    });
-  });
-
-  $("#goldContinue").addEventListener("click", function(){
-    state.giftType = "gold";
-    openShipping();
-  });
 
   /* ---------------- country selectors ---------------- */
   function fillCountrySelect(sel, blankLabel){
@@ -1526,36 +1579,10 @@
     var home = $("#homeCountry"); if(home) home.value = iso;
     var ship = $("#shCountry"); if(ship) ship.value = iso;
     setMoney(state.moneyAmount);
-    setGold(state.goldBars);
-    updateFeeReveal();
   }
 
   $("#homeCountry").addEventListener("change", function(){ setCountry(this.value); });
   $("#shCountry").addEventListener("change", function(){ setCountry(this.value); });
-
-  /* ---- shipping fee panel: revealed once every required address field is filled ---- */
-  function deliveryFieldsComplete(){
-    return !!($("#shName").value.trim() && $("#shEmail").value.trim() && $("#shPhone").value.trim() &&
-      $("#shCountry").value && $("#shAddress").value.trim() && $("#shCity").value.trim() &&
-      $("#shState").value.trim() && $("#shZip").value.trim());
-  }
-  function updateFeeReveal(){
-    var panel = $("#feeReveal");
-    if(!panel) return;
-    if(!deliveryFieldsComplete()){ panel.classList.add("hidden"); return; }
-    var fee = calcFee();
-    $("#frCountry").textContent = countryName($("#shCountry").value);
-    $("#frFee").textContent = feeText(fee);
-    $("#frGift").textContent = state.giftType === "money" ? fmtLocal(state.moneyAmount) : state.goldBars + " gold bars";
-    $("#frNote").textContent = "Amount due at payment: " + fmtLocal(fee) + ".";
-    panel.classList.remove("hidden");
-  }
-  ["shName","shEmail","shPhone","shCountry","shAddress","shCity","shState","shZip"].forEach(function(id){
-    var el = document.getElementById(id);
-    if(!el) return;
-    el.addEventListener("input", updateFeeReveal);
-    el.addEventListener("change", updateFeeReveal);
-  });
 
   /* ---------------- shipping ---------------- */
   function giftSummaryPills(){
@@ -1585,7 +1612,7 @@
   }
 
   $("#shipBack").addEventListener("click", function(){
-    showView(state.giftType === "gold" ? "gold" : "money");
+    showView("home");
   });
 
   $("#shippingForm").addEventListener("submit", function(e){
@@ -1616,7 +1643,68 @@
 
     state.shipping = fields;
     setCountry(fields.country);
+    $("#acName").value = "";
+    $("#acEmail").value = fields.email;
+    $("#acPass").value = "";
+    $("#acPass2").value = "";
+    hideAlert($("#accAlert"));
+    showView("account");
+  });
+
+  /* ---------------- account (created after the address, before any fee is shown) ---------------- */
+  function finishAccount(data){
+    if(data && data.token){
+      token = data.token;
+      localStorage.setItem("amira_token", token);
+    }
+    if(data && data.user){
+      cachedUser = data.user;
+      save("amira_user", data.user);
+      sessionEmail = data.user.email;
+      localStorage.setItem("amira_session", data.user.email);
+    }
     openDelivery();
+  }
+
+  $("#accBack").addEventListener("click", function(){ showView("shipping"); });
+
+  $("#accountForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var alertEl = $("#accAlert");
+    hideAlert(alertEl);
+    var name = $("#acName").value.trim();
+    var email = $("#acEmail").value.trim().toLowerCase();
+    var pass = $("#acPass").value;
+    var pass2 = $("#acPass2").value;
+    if(!name) return showAlert(alertEl, "Please enter your full name.");
+    if(!validEmail(email)) return showAlert(alertEl, "Please enter a valid email address.");
+    if(pass.length < 6) return showAlert(alertEl, "Password must be at least 6 characters.");
+    if(pass !== pass2) return showAlert(alertEl, "Passwords do not match.");
+
+    var btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "Creating account…";
+
+    function done(){
+      btn.disabled = false;
+      btn.innerHTML = "Create Account &amp; Continue →";
+    }
+
+    apiFetch("/api/auth/signup", "POST", { name: name, email: email, password: pass }, false)
+      .then(finishAccount)
+      .catch(function(err){
+        if(err && err.status === 409){
+          // Account already exists — sign in with the same credentials.
+          return apiFetch("/api/auth/login", "POST", { email: email, password: pass }, false)
+            .then(finishAccount)
+            .catch(function(err2){
+              showAlert(alertEl, (err2 && err2.message) || "Could not sign in. Try a different password.");
+            })
+            .then(done);
+        }
+        showAlert(alertEl, (err && err.message) || "Could not create the account. Please try again.");
+        done();
+      });
   });
 
   /* ---------------- delivery charge ---------------- */
@@ -1684,6 +1772,7 @@
     });
     $("#cardForm").classList.toggle("hidden", m !== "card");
     $("#cryptoForm").classList.toggle("hidden", m !== "crypto");
+    $("#whatsappPanel").classList.toggle("hidden", m !== "whatsapp");
   }
 
   $$(".pay-method").forEach(function(btn){
@@ -1841,7 +1930,8 @@
     state.shipping = null;
     state.fee = 0;
     setMoney(10000);
-    setGold(5);
+    generateGiftGrid();
+    hideAlert($("#giftAlert"));
     setPayMethod("card");
     setCrypto("BTC");
     $("#cardForm").reset();
@@ -1854,7 +1944,7 @@
   $("#homeCountry").value = state.country;
   $("#shCountry").value = state.country;
   setMoney(10000);
-  setGold(5);
+  generateGiftGrid();
   setCrypto("BTC");
 
   fetch("/api/health", { cache:"no-store" })
@@ -1868,9 +1958,14 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>
   <span class="wa-text"><b>WhatsApp Support</b><small>+44 7460 033935</small></span>
 </a>
-<!--Start of Tawk.to Script-->
+<!--Start of Tawk.to Script (visitor notifications only — chat widget hidden for customers)-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+Tawk_API.onLoad=function(){
+  // Keep Tawk connected so owner notifications of site visitors still work,
+  // but hide the chat widget — WhatsApp is the support channel shown to customers.
+  try{ Tawk_API.hideWidget(); }catch(e){}
+};
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;
@@ -1956,6 +2051,6 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b64f4baf6a8b7c',t:'MTc5NzUxNDUxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b64f4baf6a8b7c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
