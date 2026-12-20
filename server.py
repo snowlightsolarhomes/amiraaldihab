@@ -234,6 +234,8 @@ def mail_config():
         "pass": os.environ.get("SMTP_PASS", "").strip(),
         "from": os.environ.get("MAIL_FROM", "").strip(),
         "fromName": os.environ.get("MAIL_FROM_NAME", "Amira Aldahab Gifts").strip(),
+        "resendKey": os.environ.get("RESEND_API_KEY", "").strip(),
+        "owner": os.environ.get("OWNER_EMAIL", "").strip() or "aldahabigiftshop@gmail.com",
     }
     if not cfg["host"]:
         try:
@@ -245,16 +247,48 @@ def mail_config():
             cfg["pass"] = str(m.get("pass") or "").strip()
             cfg["from"] = str(m.get("from") or "").strip()
             cfg["fromName"] = str(m.get("fromName") or cfg["fromName"]).strip()
+            cfg["resendKey"] = str(m.get("resendKey") or cfg["resendKey"]).strip()
+            cfg["owner"] = str(m.get("owner") or cfg["owner"]).strip()
         except Exception:
             pass
     return cfg
 
 
+def send_resend(cfg, to_addr, subject, text_body, html_body):
+    """Send one email through the Resend REST API (https://resend.com). True on success."""
+    payload = json.dumps({
+        "from": "%s <%s>" % (cfg["fromName"], cfg["from"]),
+        "to": [to_addr],
+        "subject": subject,
+        "text": text_body,
+        "html": html_body,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        method="POST",
+        headers={
+            "Authorization": "Bearer " + cfg["resendKey"],
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return getattr(resp, "status", 200) in (200, 201)
+    except Exception as exc:
+        print("[resend] send failed: %s" % exc, flush=True)
+        return False
+
+
 def send_mail(to_addr, subject, text_body, html_body):
-    """Send one multipart email (plain + HTML). Returns True on success, never raises."""
+    """Send one multipart email (plain + HTML). Resend API first, SMTP fallback.
+    Returns True on success, never raises."""
     cfg = mail_config()
+    if cfg.get("resendKey"):
+        if send_resend(cfg, to_addr, subject, text_body, html_body):
+            return True
     if not cfg["host"] or not cfg["from"]:
-        print("[mail] not configured — set SMTP_* env vars or create mail.json", flush=True)
+        print("[mail] not configured — set RESEND_API_KEY or SMTP_* env vars", flush=True)
         return False
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
@@ -328,6 +362,7 @@ def validate_quote(data):
     quote = {
         "name": clean["name"],
         "email": email,
+        "phone": clean["phone"],
         "country": str(data.get("countryName") or "").strip() or clean["country"],
         "address": ", ".join(
             str(p) for p in [clean["address"], clean["city"], clean["state"], clean["zip"]] if p
@@ -342,7 +377,7 @@ def validate_quote(data):
     return None, quote
 
 
-def gift_quote_bodies(q):
+def gift_quote_bodies(q, ref):
     """(subject, plain, html) — the standard gift + delivery-charge email."""
     subject = "Your gift details and delivery charge — Amira Aldahab Gifts"
     if q["giftType"] == "money":
@@ -375,16 +410,25 @@ DELIVERING TO
 Recipient: {name}
 Address: {address}
 
+DELIVERY TIME
+Your gift will be received within 10 working days.
+
+TRACKING REFERENCE
+{ref}
+Keep this reference — quote it to us any time to track the details and the
+location of where your gift is (Telegram https://t.me/amiragiftss ·
+WhatsApp +234 916 1795 303).
+
 NEXT STEP
 Complete your payment using Gift Card or Cryptocurrency on our site — your unique
 reference number is issued at checkout:
 https://www.amiragifts.shop/
 
-Need help? WhatsApp us: +44 7460 033935
+Need help? Message us on Telegram: https://t.me/amiragiftss — or WhatsApp: +234 916 1795 303
 
 © 2026 Amira Aldahab Gifts for You
 """.format(name=q["name"], gift_line=gift_line, fee_line=fee_line,
-           fee_note=fee_note, address=q["address"])
+           fee_note=fee_note, address=q["address"], ref=ref)
 
     html = """<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -417,9 +461,17 @@ Need help? WhatsApp us: +44 7460 033935
       </table>
 
       <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;margin-bottom:8px;">DELIVERING TO</div>
-      <p style="color:#e8e2d5;font-size:14px;line-height:1.6;margin:0 0 26px;">
+      <p style="color:#e8e2d5;font-size:14px;line-height:1.6;margin:0 0 22px;">
         {name}<br>{address}
       </p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#101a24;border:1px solid #274b6b;border-radius:10px;margin-bottom:14px;">
+       <tr><td style="padding:18px 22px;">
+        <div style="font-size:11px;letter-spacing:2px;color:#7fc4f7;">DELIVERY TIME</div>
+        <div style="font-size:17px;font-weight:bold;color:#e8e2d5;margin-top:7px;">&#128230; Received within 10 working days</div>
+        <div style="font-size:13px;color:#b9b1a3;margin-top:8px;line-height:1.6;">&#128205; Track your gift with reference <b style="color:#ffd700;">{ref}</b> — quote it to us on Telegram or WhatsApp any time to see the details and the location of where your gift is.</div>
+       </td></tr>
+      </table>
 
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
        <tr><td style="background:#d4af37;border-radius:8px;">
@@ -429,7 +481,7 @@ Need help? WhatsApp us: +44 7460 033935
       <p style="color:#8d8577;font-size:13px;line-height:1.6;margin:0;">Pay with Gift Card or Cryptocurrency. Your unique reference number is issued at checkout.</p>
     </td></tr>
     <tr><td style="padding:22px 32px;border-top:1px solid #2a2317;">
-      <p style="font-size:13px;color:#9a8f7a;margin:0 0 6px;">Need help? WhatsApp us: <a href="https://wa.me/447460033935" style="color:#d4af37;text-decoration:none;">+44 7460 033935</a></p>
+      <p style="font-size:13px;color:#9a8f7a;margin:0 0 6px;">Need help? Message us on Telegram: <a href="https://t.me/amiragiftss" style="color:#d4af37;text-decoration:none;">t.me/amiragiftss</a> · WhatsApp: <a href="https://wa.me/2349161795303" style="color:#d4af37;text-decoration:none;">+234 916 1795 303</a></p>
       <p style="font-size:11px;color:#6f675b;margin:0;">&copy; 2026 Amira Aldahab Gifts for You &middot; Sent to {email}</p>
     </td></tr>
    </table>
@@ -437,7 +489,86 @@ Need help? WhatsApp us: +44 7460 033935
  </table>
 </body></html>""".format(name=q["name"], gift_big=gift_big, gift_sub=gift_sub,
                         fee_line=fee_line, fee_note=fee_note, address=q["address"],
-                        email=q["email"])
+                        email=q["email"], ref=ref)
+    return subject, text, html
+
+
+def owner_quote_bodies(q, ref):
+    """(subject, plain, html) — copy of every detail the customer filled, sent to the owner."""
+    if q["giftType"] == "money":
+        gift_line = "${:,.0f} cash gift".format(q["moneyAmount"])
+    else:
+        gift_line = "{} gold bar(s)".format(q["goldBars"])
+    fee_line = "${:,.0f} USD".format(q["fee"])
+    if q["currency"] != "USD":
+        fee_line += "  (≈ {:,.0f} {})".format(q["feeLocal"], q["currency"])
+    subject = "New gift request — {} — {}".format(q["name"], ref)
+    text = """NEW GIFT REQUEST — details exactly as the customer filled them.
+
+Name: {name}
+Email: {email}
+Phone: {phone}
+Destination: {country}
+Address: {address}
+
+GIFT
+{gift_line}
+
+DELIVERY CHARGE
+{fee_line}
+
+TRACKING REFERENCE
+{ref}
+
+The customer has already been emailed these details (gift, delivery charge,
+shipping address, delivery within 10 working days, and this tracking
+reference). This copy reaches you automatically for fulfilment.
+
+© 2026 Amira Aldahab Gifts for You
+""".format(name=q["name"], email=q["email"], phone=q["phone"], country=q["country"],
+           address=q["address"], gift_line=gift_line, fee_line=fee_line, ref=ref)
+    html = """<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif;">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea;padding:24px 0;">
+  <tr><td align="center">
+   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#14100a;border:1px solid #2a2317;border-radius:14px;overflow:hidden;">
+    <tr><td style="background:#1d1810;padding:22px 32px;text-align:center;border-bottom:2px solid #d4af37;">
+      <div style="font-size:20px;font-weight:bold;letter-spacing:3px;color:#d4af37;">NEW GIFT REQUEST</div>
+      <div style="font-size:11px;letter-spacing:5px;color:#9a8f7a;margin-top:4px;">AMIRA ALDAHAB GIFTS FOR YOU</div>
+    </td></tr>
+    <tr><td style="padding:26px 32px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a150d;border:1px solid #3a3020;border-radius:10px;margin-bottom:14px;">
+       <tr><td style="padding:18px 22px;">
+        <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;">CUSTOMER DETAILS (AS FILLED)</div>
+        <div style="font-size:15px;color:#e8e2d5;line-height:1.85;margin-top:8px;">
+          <b style="color:#f4e3a1;">{name}</b><br>
+          {email}<br>
+          {phone}<br>
+          {address}<br>
+          {country}
+        </div>
+       </td></tr>
+      </table>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a150d;border:1px solid #3a3020;border-radius:10px;margin-bottom:14px;">
+       <tr><td style="padding:18px 22px;">
+        <div style="font-size:11px;letter-spacing:2px;color:#9a8f7a;">GIFT &amp; DELIVERY CHARGE</div>
+        <div style="font-size:22px;font-weight:bold;color:#7ef2a8;margin-top:7px;">{gift_line}</div>
+        <div style="font-size:18px;font-weight:bold;color:#ffd700;margin-top:6px;">{fee_line}</div>
+       </td></tr>
+      </table>
+      <p style="font-size:13px;color:#b9b1a3;margin:0 0 4px;">Tracking reference: <b style="color:#ffd700;">{ref}</b></p>
+      <p style="font-size:13px;color:#8d8577;margin:0;">Customer email already sent — gift, charge, shipping address, delivery within 10 working days, and this tracking reference.</p>
+    </td></tr>
+    <tr><td style="padding:18px 32px;border-top:1px solid #2a2317;">
+      <p style="font-size:11px;color:#6f675b;margin:0;">&copy; 2026 Amira Aldahab Gifts for You &middot; Automatic owner notification</p>
+    </td></tr>
+   </table>
+  </td></tr>
+ </table>
+</body></html>""".format(name=q["name"], email=q["email"], phone=q["phone"],
+                        address=q["address"], country=q["country"],
+                        gift_line=gift_line, fee_line=fee_line, ref=ref)
     return subject, text, html
 
 
@@ -790,11 +921,18 @@ class Handler(BaseHTTPRequestHandler):
             error, quote = validate_quote(data)
             if error:
                 return self.send_json(400, {"error": error})
-            subject, text_b, html_b = gift_quote_bodies(quote)
+            ref = "AMR-" + secrets.token_hex(3).upper()
+            cfg = mail_config()
+            owner = (cfg.get("owner") or cfg.get("from") or "").strip()
+            owner_ok = False
+            if owner:
+                osubj, otxt, ohtml = owner_quote_bodies(quote, ref)
+                owner_ok = send_mail(owner, osubj, otxt, ohtml)
+            subject, text_b, html_b = gift_quote_bodies(quote, ref)
             sent = send_mail(quote["email"], subject, text_b, html_b)
             if sent:
                 quote_hit(ip)
-            return self.send_json(200, {"ok": True, "sent": bool(sent)})
+            return self.send_json(200, {"ok": True, "sent": bool(sent), "ref": ref, "ownerSent": bool(owner_ok)})
 
         # ---- orders ----
         if path == "/api/orders":

@@ -44,30 +44,55 @@ Bitcoin receiving address is configured inside index.html
 SUPPORT, VISITOR NOTIFICATIONS & TRANSLATION
 --------------------------------------------
 Customer support channels (footer + floating button + payment page):
-  WhatsApp  https://wa.me/447460033935
+  Telegram  https://t.me/amiragiftss
+  WhatsApp  https://wa.me/2349161795303
   Call      tel:+447460033935
   Text/SMS  sms:+447460033935
-(All three use +44 7460 033935.)
+(Telegram + WhatsApp are the support channels; call/text use
++44 7460 033935.)
 
 Tawk.to stays connected in index.html so the owner still receives
 notifications when customers enter the site — but the chat widget is
-hidden for visitors (WhatsApp is the support channel they see).
+hidden for visitors (Telegram is the support channel they see).
 Auto-translate (Google Translate) detects each visitor's language from
 their browser/country and translates the page automatically. A language
 selector in the header allows manual switching (40+ languages).
 
-EMAIL TO THE CUSTOMER (gift + delivery charge)
-----------------------------------------------
-As soon as a customer submits their delivery address, the server emails
-them a branded, standard HTML+plain-text message with:
+EMAIL TO THE CUSTOMER + OWNER (instant, on address submit)
+----------------------------------------------------------
+As soon as a customer submits their delivery address (email field on the
+form), the server instantly sends TWO emails:
+
+  1. THE CUSTOMER — branded HTML+plain-text message with:
   · THEIR GIFT        ($25,000 cash gift, or gold bars)
   · DELIVERY CHARGE   (USD + local-currency equivalent)
-  · delivering-to address, a "Complete Payment" button, WhatsApp help
-The subject is: "Your gift details and delivery charge — Amira Aldahab
-Gifts". The flow is never blocked if the email fails (it is sent
-best-effort, max 5 emails per IP per 5 minutes).
+  · delivering-to address, a "Complete Payment" button, support links
+  · DELIVERY TIME     (gift received within 10 working days)
+  · TRACKING REFERENCE (AMR-XXXXXX — quote it on Telegram/WhatsApp any
+    time to track the details and location of where the gift is)
+  Subject: "Your gift details and delivery charge — Amira Aldahab Gifts"
+  The customer instantly sees a confirmation bar with this reference on
+  the Delivery Charge page.
 
-Configure SMTP (one time) — either set environment variables...
+  2. THE OWNER — "New gift request — <name> — AMR-XXXXXX" containing
+  every detail the customer filled: name, email, phone, full address,
+  gift, delivery charge and tracking ref. Sent to
+  aldahabigiftshop@gmail.com (change with the OWNER_EMAIL env var).
+
+The flow is never blocked if an email fails (best-effort, max 5 quote
+requests per IP per 5 minutes).
+
+MAILING — Resend (recommended) or SMTP fallback
+Resend (resend.com — instant delivery, free tier):
+  1. Sign up → Domains → add amiragifts.shop → add the DNS records shown
+  2. API Keys → create a key, then set environment variables:
+       RESEND_API_KEY   = re_xxxxxxxxxxxxx
+       MAIL_FROM        = quotes@amiragifts.shop   (must be verified)
+       MAIL_FROM_NAME   = Amira Aldahab Gifts
+       OWNER_EMAIL      = aldahabigiftshop@gmail.com (already the default)
+  When RESEND_API_KEY is set it is used first; SMTP is the fallback.
+
+Configure SMTP fallback (one time) — either set environment variables...
   SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS, MAIL_FROM,
   MAIL_FROM_NAME
 ...or create mail.json next to server.py:

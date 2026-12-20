@@ -28,11 +28,24 @@ STEP 1 — Connect free storage (Vercel)  ~2 minutes
   project. Nothing else to configure.
 
 STEP 1B — Connect email (one time, ~5 minutes)
-  The site emails each customer their gift + delivery charge as soon as
-  they submit their address. Pick ONE option and add these environment
-  variables:  Vercel → your project → Settings → Environment Variables
+  The site instantly emails each customer their gift + delivery charge as
+  soon as they submit their address, AND emails you a copy of every detail
+  the customer filled (gift, charge, shipping address, 10-working-day
+  delivery promise and tracking reference). Pick ONE option and add these
+  environment variables:  Vercel → your project → Settings → Environment Variables
 
-  OPTION A — Gmail (easiest if you have Gmail):
+  OPTION A — Resend (RECOMMENDED, instant delivery, resend.com):
+    1. Sign up at resend.com → Domains → Add domain amiragifts.shop
+    2. Add the DNS records it shows (SPF/DKIM) at your domain registrar
+       and wait until the domain says Verified
+    3. API Keys → Create API Key → copy it (starts with re_)
+    4. Add variables:
+         RESEND_API_KEY   = re_xxxxxxxxxxxxx
+         MAIL_FROM        = quotes@amiragifts.shop
+         MAIL_FROM_NAME   = Amira Aldahab Gifts
+         OWNER_EMAIL      = aldahabigiftshop@gmail.com (already the default)
+
+  OPTION B — Gmail (easiest if you have Gmail):
     1. myaccount.google.com → Security → turn ON 2-Step Verification
     2. Same page → "App Passwords" → create one (name it "Mail")
     3. Add variables:
@@ -43,7 +56,7 @@ STEP 1B — Connect email (one time, ~5 minutes)
          MAIL_FROM        = your@gmail.com
          MAIL_FROM_NAME   = Amira Aldahab Gifts
 
-  OPTION B — Brevo (free, 300 emails/day, any sender email):
+  OPTION C — Brevo (free, 300 emails/day, any sender email):
     1. Sign up at brevo.com → verify your sender email
     2. SMTP & API → create an SMTP key
     3. Add variables:
