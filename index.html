@@ -713,18 +713,23 @@
 
   /* ---------- Telegram support ---------- */
   .tg-float{
-    position:fixed;left:20px;bottom:20px;z-index:60;
+    position:fixed;right:20px;bottom:20px;z-index:60;
     display:flex;align-items:center;gap:.55rem;
     background:#2AABEE;color:#fff;border-radius:999px;
-    padding:.62rem .7rem;
-    box-shadow:0 10px 30px rgba(42,171,238,.42), 0 4px 12px rgba(0,0,0,.3);
-    transition:.25s ease;text-decoration:none;border:1px solid rgba(255,255,255,.25);
+    padding:.7rem .95rem .7rem .8rem;
+    box-shadow:0 10px 30px rgba(42,171,238,.55), 0 4px 12px rgba(0,0,0,.3);
+    transition:.25s ease;text-decoration:none;border:2px solid #fff;
+    animation:tgPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes tgPulse{
+    0%,100%{box-shadow:0 10px 30px rgba(42,171,238,.55),0 0 0 0 rgba(42,171,238,.6)}
+    50%{box-shadow:0 10px 30px rgba(42,171,238,.55),0 0 0 14px rgba(42,171,238,0)}
   }
   .tg-float svg{width:28px;height:28px;fill:#fff;display:block;flex:0 0 auto}
   .tg-float .tg-text{
     display:flex;flex-direction:column;line-height:1.15;text-align:left;
   }
-  .tg-float .tg-text b{font-size:.86rem;letter-spacing:.02em}
+  .tg-float .tg-text b{font-size:.95rem;letter-spacing:.02em}
   .tg-float .tg-text small{font-size:.68rem;opacity:.9;font-weight:400}
   .tg-float:hover{
     transform:translateY(-4px) scale(1.03);
@@ -732,9 +737,12 @@
     background:#229ED9;
   }
   @media (max-width:560px){
-    .tg-float{left:14px;bottom:14px;padding:.55rem}
-    .tg-float .tg-text{display:none}
+    .tg-float{right:12px;bottom:14px;padding:.6rem .8rem .6rem .65rem}
+    .tg-float svg{width:26px;height:26px}
+    .tg-float .tg-text b{font-size:.86rem}
+    .tg-float .tg-text small{display:none}
   }
+  @media (prefers-reduced-motion:reduce){ .tg-float{animation:none} }
 
   /* ---------- Footer ---------- */
   .site-footer{
@@ -1940,7 +1948,7 @@ Tawk_API.onLoad=function(){
 (function(){
 var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
 s1.async=true;
-s1.src='https://embed.tawk.to/6b1b3336ea09504407fee378/default';
+s1.src='https://embed.tawk.to/6b2881b261728443ebd04632/default';
 s1.charset='UTF-8';
 s1.setAttribute('crossorigin','*');
 s0.parentNode.insertBefore(s1,s0);
