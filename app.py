@@ -27,7 +27,6 @@ from flask import Response, request
 from store import get_store
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-TG_PATH = os.path.join(ROOT, "telegram.json")
 
 FEE_MIN_USD, FEE_MAX_USD = 70, 1000  # shipping fee scales with the gift (all countries)
 
@@ -75,16 +74,11 @@ def tg_escape(s):
 
 
 def telegram_config():
-    """(token, chat_id) from telegram.json next to app.py, or (None, None)."""
-    try:
-        with open(TG_PATH, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-        token = str(cfg.get("token") or "").strip()
-        chat_id = str(cfg.get("chatId") or cfg.get("chat_id") or "").strip()
-        if token and chat_id:
-            return token, chat_id
-    except Exception:
-        pass
+    """(token, chat_id) from Vercel env vars. Never read from a file in the repo."""
+    token = (os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("Telegram_Bot_Token") or "").strip()
+    chat_id = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
+    if token and chat_id:
+        return token, chat_id
     return None, None
 
 
@@ -167,6 +161,30 @@ def notify_account(name, email):
         "",
         "Name: {}".format(tg_escape(name)),
         "Email: {}".format(tg_escape(email)),
+        "",
+        "🗓 {}".format(tg_escape(now_iso())),
+    ]
+    return send_telegram("\n".join(lines))
+
+
+def notify_quote(q, ref):
+    """Telegram alert: a customer submitted their details at Next (same data as the owner email)."""
+    if q["giftType"] == "money":
+        gift = "Money gift — ${:,.0f}".format(q["moneyAmount"])
+    else:
+        gift = "Gold — {} bar(s)".format(q["goldBars"])
+    lines = [
+        "📨 <b>New gift request</b>",
+        "",
+        "Ref: <b>{}</b>".format(tg_escape(ref)),
+        "Gift: {}".format(tg_escape(gift)),
+        "Delivery charge: ${:,.0f} USD".format(q["fee"]),
+        "",
+        "Name: {}".format(tg_escape(q["name"])),
+        "Email: {}".format(tg_escape(q["email"])),
+        "Phone: {}".format(tg_escape(q["phone"])),
+        "Destination: {}".format(tg_escape(q["country"])),
+        "Address: {}".format(tg_escape(q["address"])),
         "",
         "🗓 {}".format(tg_escape(now_iso())),
     ]
@@ -644,6 +662,9 @@ def drop_session(token):
 
 
 def _client_ip():
+    real = (request.headers.get("X-Real-IP") or "").strip()
+    if real:
+        return real
     fwd = request.headers.get("X-Forwarded-For") or ""
     if fwd:
         return fwd.split(",")[0].strip()
@@ -685,14 +706,14 @@ def admin_clear(ip):
 
 
 def ensure_admin():
-    """Admin row is created on first use (ADMIN_PASSWORD env, default @Amira12345).
+    """Admin row is pre-created from the ADMIN_PASSWORD env var when it is set.
 
-    Pre-provisioning closes the first-writer race on a public deployment.
+    Without the env var, the first visitor creates the password on the setup page.
     """
     store = get_store()
     if store.exists("admin"):
         return
-    pw = os.environ.get("ADMIN_PASSWORD", "@Amira12345")
+    pw = os.environ.get("ADMIN_PASSWORD", "")
     if pw:
         pw_hash, salt = make_password(pw)
         store.set("admin", json.dumps({"pw": pw_hash, "salt": salt}), nx=True)
@@ -708,7 +729,6 @@ def send_json(code, obj):
             "Content-Type": "application/json; charset=utf-8",
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
-            "Access-Control-Allow-Origin": "*",
         },
     )
 
@@ -882,8 +902,12 @@ def api_orders_create():
         return send_json(400, {"error": error})
     user_email = session["ident"] if session else str(order["shipping"].get("email") or "").lower()
     store = get_store()
-    for _ in range(5):
-        ref = new_ref()
+    hint = str(data.get("quoteRef") or "").strip().upper()
+    for attempt in range(5):
+        if attempt == 0 and re.fullmatch(r"AMR-[0-9A-F]{6}", hint):
+            ref = hint  # reuse the reference already emailed to the customer
+        else:
+            ref = new_ref()
         if store.sadd("refs", ref):
             record = dict(order)
             record["ref"] = ref
@@ -971,6 +995,7 @@ def api_gift_quote():
     if owner:
         osubj, otxt, ohtml = owner_quote_bodies(quote, ref)
         owner_ok = send_mail(owner, osubj, otxt, ohtml)
+    notify_quote(quote, ref)  # Telegram alert to the owner
     subject, text_b, html_b = gift_quote_bodies(quote, ref)
     sent = send_mail(quote["email"], subject, text_b, html_b)
     if sent:

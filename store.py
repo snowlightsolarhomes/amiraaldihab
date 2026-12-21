@@ -162,13 +162,19 @@ def get_store():
     if _store is None:
         with _store_lock:
             if _store is None:
-                url = os.environ.get("UPSTASH_REDIS_REST_URL", "").strip()
-                token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
+                # Upstash names from the Marketplace integration; the Vercel KV-style
+                # names (KV_REST_API_*) are what this project actually has set.
+                url = (os.environ.get("UPSTASH_REDIS_REST_URL")
+                       or os.environ.get("KV_REST_API_URL") or "").strip()
+                token = (os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+                         or os.environ.get("KV_REST_API_TOKEN") or "").strip()
                 if url and token:
                     _store = RedisStore(url, token)
                 else:
-                    root = os.environ.get("AMIRA_DATA_DIR") or os.path.join(
+                    # On Vercel the app folder is read-only; only /tmp is writable.
+                    default = "/tmp/amira-data" if os.environ.get("VERCEL") else os.path.join(
                         os.path.dirname(os.path.abspath(__file__)), "data"
                     )
+                    root = os.environ.get("AMIRA_DATA_DIR") or default
                     _store = FileStore(root)
     return _store

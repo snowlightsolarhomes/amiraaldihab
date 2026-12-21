@@ -1,108 +1,72 @@
-AMIRA GIFTS — PUT THE BACKEND LIVE (Vercel)
-============================================
+AMIRA GIFTS — DEPLOY THE BACKEND (Vercel)
+==========================================
 
-Your site (amiragifts.shop) is hosted on Vercel. Until now only the page
-itself was hosted — every save / login / admin call hit Vercel's "404
-page could not be found". This package adds the missing backend. It stores
-data in Upstash Redis (free, connected to your Vercel project) and sends
-your Telegram alerts.
+Site: https://www.amiragifts.shop  (Vercel project: amiraaldihab)
 
-FILES IN THIS PACKAGE
-  app.py             the backend (routes identical to server.py)
-  store.py           database layer (Redis, with local-file fallback)
-  requirements.txt   Python dependency (Flask)
-  pyproject.toml     tells Vercel exactly which file to run
-  .python-version    Python version pin
-  index.html         latest site (friendly errors, popups off while typing)
-  admin.html         admin dashboard (must be in the repo!)
-  telegram.json      your bot token (required for alerts)
-  DEPLOY-GUIDE.txt   this file
+FILES IN THE REPOSITORY (repo root)
+  app.py              backend (Flask) — all API routes
+  store.py            data layer (Upstash Redis, or temp files if Redis is missing)
+  index.html          the customer site
+  admin.html          the admin dashboard (password protected, not linked from the site)
+  requirements.txt    Python dependency (flask)
+  pyproject.toml      Vercel build settings
+  .python-version     Python 3.12
+  Do NOT upload telegram.json or any file that contains a token or password.
 
-STEP 1 — Connect free storage (Vercel)  ~2 minutes
-  1. Open vercel.com/dashboard → your project (the one for amiragifts.shop)
-  2. Click "Storage" in the left sidebar
-  3. Click "Connect Store" → choose "Upstash Redis"
-  4. Create a new database (any region, e.g. Frankfurt or Washington DC)
-     and connect it to the project for all environments.
-  Vercel automatically adds two secret environment variables to the
-  project. Nothing else to configure.
+ENVIRONMENT VARIABLES (Vercel → Project → Settings → Environment Variables)
+  Storage (already connected):
+    KV_REST_API_URL, KV_REST_API_TOKEN   (store.py reads these names too)
 
-STEP 1B — Connect email (one time, ~5 minutes)
-  The site instantly emails each customer their gift + delivery charge as
-  soon as they submit their address, AND emails you a copy of every detail
-  the customer filled (gift, charge, shipping address, 10-working-day
-  delivery promise and tracking reference). Pick ONE option and add these
-  environment variables:  Vercel → your project → Settings → Environment Variables
+  Admin:
+    ADMIN_PASSWORD        a password you choose. Required — there is no default.
 
-  OPTION A — Resend (RECOMMENDED, instant delivery, resend.com):
-    1. Sign up at resend.com → Domains → Add domain amiragifts.shop
-    2. Add the DNS records it shows (SPF/DKIM) at your domain registrar
-       and wait until the domain says Verified
-    3. API Keys → Create API Key → copy it (starts with re_)
-    4. Add variables:
-         RESEND_API_KEY   = re_xxxxxxxxxxxxx
-         MAIL_FROM        = quotes@amiragifts.shop
-         MAIL_FROM_NAME   = Amira Aldahab Gifts
-         OWNER_EMAIL      = aldahabigiftshop@gmail.com (already the default)
+  Telegram alerts:
+    TELEGRAM_BOT_TOKEN    the token from @BotFather
+    TELEGRAM_CHAT_ID      the owner's chat ID
+    (Telegram_Bot_Token is also accepted as the token name.)
 
-  OPTION B — Gmail (easiest if you have Gmail):
-    1. myaccount.google.com → Security → turn ON 2-Step Verification
-    2. Same page → "App Passwords" → create one (name it "Mail")
-    3. Add variables:
-         SMTP_HOST        = smtp.gmail.com
-         SMTP_PORT        = 587
-         SMTP_USER        = your@gmail.com
-         SMTP_PASS        = the 16-character app password
-         MAIL_FROM        = your@gmail.com
-         MAIL_FROM_NAME   = Amira Aldahab Gifts
+  Email (Gmail example — any SMTP provider works):
+    SMTP_HOST      smtp.gmail.com
+    SMTP_PORT      465
+    SMTP_USER      aldahabigiftshop@gmail.com
+    SMTP_PASS      Google App Password (16 characters, no spaces)
+    MAIL_FROM      aldahabigiftshop@gmail.com
+    MAIL_FROM_NAME Amira Aldahab Gifts      (optional)
+    OWNER_EMAIL    aldahabigiftshop@gmail.com (optional; this is the default)
 
-  OPTION C — Brevo (free, 300 emails/day, any sender email):
-    1. Sign up at brevo.com → verify your sender email
-    2. SMTP & API → create an SMTP key
-    3. Add variables:
-         SMTP_HOST        = smtp-relay.brevo.com
-         SMTP_PORT        = 587
-         SMTP_USER        = your Brevo login email
-         SMTP_PASS        = the SMTP key
-         MAIL_FROM        = your verified sender email
-         MAIL_FROM_NAME   = Amira Aldahab Gifts
+  Resend (optional alternative, used first if set):
+    RESEND_API_KEY, MAIL_FROM (a verified sender on your domain)
 
-  After adding variables: Deployments → ⋯ → Redeploy (env vars only
-  apply to fresh deployments). Without email variables everything else
-  still works — only the customer email is skipped.
+After changing any variable: Deployments → ⋯ on the newest → Redeploy.
+Variables only apply to new deployments.
 
-STEP 2 — Upload the files (GitHub)  ~3 minutes
-  1. Open the GitHub repository your Vercel project deploys from.
-  2. For EVERY file in this package:  "Add file" → "Upload files" →
-     select the file → "Commit changes".
-       · index.html replaces the old one (same file name — this is fine)
-       · If admin.html or telegram.json already exist in the repo,
-         upload anyway to replace them.
-  3. Commit to the main branch — Vercel starts deploying by itself.
+WHAT HAPPENS WHEN A CUSTOMER USES THE SITE
+  1. Customer picks a gift box and enters the delivery address.
+  2. They tap Next. The site sends the details to /api/gift-quote, which:
+       · emails the customer their gift, delivery charge, address and reference
+       · emails the owner a copy of every detail
+       · sends a Telegram alert to the owner
+     The customer then sees the shipping fee. The reference shown (AMR-XXXXXX)
+     is the same one used for the order.
+  3. The customer pays. /api/orders saves the order and sends a Telegram
+     payment alert.
 
-STEP 3 — Redeploy if storage was connected AFTER Step 2
-  Vercel → your project → "Deployments" → ⋯ on the newest → "Redeploy".
-  (Environment variables only apply to fresh deployments.)
-
-STEP 4 — Verify  ~1 minute
-  1. Visit https://www.amiragifts.shop/api/health
-     It must show:  {"ok": true, "service": "amira-gifts"}
-     (Still "page could not be found"? Wait 30 seconds and refresh, or
-      Redeploy as in Step 3.)
-  2. Open https://www.amiragifts.shop/admin.html
-     Password: @Amira12345
-  3. On the site: pick a gift box → fill in the delivery details →
-     you should receive the "Your gift details and delivery charge"
-     email (only after STEP 1B is configured), and the Delivery Charge
-     page opens with the fee.
-  4. Place a test order end-to-end — it must appear in Payments and
-     send you the Telegram payment alert.
+VERIFY AFTER DEPLOYING
+  1. https://www.amiragifts.shop/api/health
+       must show {"ok": true, "service": "amira-gifts"}
+  2. https://www.amiragifts.shop/admin.html
+       log in with ADMIN_PASSWORD. If the password was never set, the page asks
+       you to create one (only do this once, right after deploying).
+  3. Place a test order on the site. Check:
+       · the customer email arrives
+       · your copy arrives at aldahabigiftshop@gmail.com
+       · a Telegram message arrives
+       · the order appears in the admin dashboard
 
 NOTES
-  · Admin password is @Amira12345. To change it later: Vercel → Settings →
-    Environment Variables → add ADMIN_PASSWORD = <new password> → Redeploy.
-  · Storage: the Upstash free tier (10,000 commands/day) is far more than
-    this site needs — the dashboard only refreshes when you open it.
-  · This backend was tested against the same server: 41/41 checks passed
-    (signups, logins, all 9 fee vectors, admin login/lockout, orders,
-    accounts, Telegram wiring).
+  · Data is stored in Upstash Redis. If the Redis variables are missing, the site
+    keeps working but orders are only kept temporarily and are lost; fix the
+    variables first.
+  · The gift-quote email limit is 5 requests per IP every 5 minutes, to stop abuse.
+  · Telegram tokens and email passwords have been shown in chat. Revoke them in
+    @BotFather and Google, and replace the values in Vercel.

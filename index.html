@@ -555,6 +555,12 @@
   @media (max-width:560px){.proof-toast{right:10px;left:auto;top:86px;bottom:auto;min-width:0;width:calc(100vw - 76px);max-width:340px}}
 
   /* ---------- Delivery ---------- */
+  .mail-bar{display:flex;gap:.75rem;align-items:flex-start;background:linear-gradient(135deg,rgba(126,242,168,.13),rgba(126,242,168,.04));border:1px solid rgba(126,242,168,.4);border-radius:14px;padding:.9rem 1.1rem;margin:0 0 1.15rem;text-align:left}
+  .mail-bar.warn{background:linear-gradient(135deg,rgba(255,215,120,.13),rgba(255,215,120,.04));border-color:rgba(255,215,120,.4)}
+  .mail-bar-ic{font-size:1.3rem;line-height:1.2}
+  .mail-bar-body b{display:block;color:#7ef2a8;font-size:.92rem;margin-bottom:.25rem}
+  .mail-bar.warn .mail-bar-body b{color:#ffd700}
+  .mail-bar-body span{display:block;color:var(--muted);font-size:.83rem;line-height:1.6}
   .delivery-card{
     max-width:640px;margin:2rem auto 0;text-align:center;
     padding:2.6rem 2rem;border-radius:26px;
@@ -653,12 +659,15 @@
   }
   .amount-banner .ab-sub{color:var(--gold-light);font-size:.92rem}
   .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.6rem}
-  .wa-pay-panel{border:1px solid rgba(37,211,102,.45);border-radius:14px;background:linear-gradient(160deg,rgba(37,211,102,.13),rgba(255,255,255,.03));padding:1.3rem 1.25rem;text-align:center;animation:fadeUp .35s ease both}
-  .wa-pay-head{font-weight:700;color:#7ef2a8;font-size:1.02rem;margin-bottom:.55rem}
-  .wa-pay-text{font-size:.9rem;color:var(--muted);margin:0 0 1.1rem;line-height:1.6}
+  .tg-pay-panel{border:1px solid rgba(42,171,238,.45);border-radius:14px;background:linear-gradient(160deg,rgba(42,171,238,.13),rgba(255,255,255,.03));padding:1.3rem 1.25rem;text-align:center;animation:fadeUp .35s ease both}
+  .tg-pay-head{font-weight:700;color:#7fc4f7;font-size:1.02rem;margin-bottom:.55rem}
+  .tg-pay-text{font-size:.9rem;color:var(--muted);margin:0 0 1.1rem;line-height:1.6}
+  .btn-tg{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;font-weight:700;border-radius:12px;padding:.9rem 1.3rem;text-decoration:none;transition:filter .15s,transform .15s;box-shadow:0 6px 16px rgba(34,158,217,.35)}
+  .btn-tg:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .pay-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:.2rem}
   .btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:700;border-radius:12px;padding:.9rem 1.3rem;text-decoration:none;transition:filter .15s,transform .15s;box-shadow:0 6px 16px rgba(18,140,126,.35)}
   .btn-wa:hover{filter:brightness(1.08);transform:translateY(-2px)}
-  .wa-pay-panel .pay-note{margin-top:.9rem}
+  .tg-pay-panel .pay-note{margin-top:.9rem}
   .pay-method{
     border:1px solid var(--border-soft);background:rgba(255,255,255,.04);
     border-radius:18px;padding:1.3rem 1rem;cursor:pointer;text-align:center;
@@ -702,29 +711,29 @@
     .crypto-meta{flex-direction:column;gap:.55rem}
   }
 
-  /* ---------- WhatsApp support ---------- */
-  .wa-float{
+  /* ---------- Telegram support ---------- */
+  .tg-float{
     position:fixed;left:20px;bottom:20px;z-index:60;
     display:flex;align-items:center;gap:.55rem;
-    background:#25d366;color:#fff;border-radius:999px;
+    background:#2AABEE;color:#fff;border-radius:999px;
     padding:.62rem .7rem;
-    box-shadow:0 10px 30px rgba(37,211,102,.42), 0 4px 12px rgba(0,0,0,.3);
+    box-shadow:0 10px 30px rgba(42,171,238,.42), 0 4px 12px rgba(0,0,0,.3);
     transition:.25s ease;text-decoration:none;border:1px solid rgba(255,255,255,.25);
   }
-  .wa-float svg{width:28px;height:28px;fill:#fff;display:block;flex:0 0 auto}
-  .wa-float .wa-text{
+  .tg-float svg{width:28px;height:28px;fill:#fff;display:block;flex:0 0 auto}
+  .tg-float .tg-text{
     display:flex;flex-direction:column;line-height:1.15;text-align:left;
   }
-  .wa-float .wa-text b{font-size:.86rem;letter-spacing:.02em}
-  .wa-float .wa-text small{font-size:.68rem;opacity:.9;font-weight:400}
-  .wa-float:hover{
+  .tg-float .tg-text b{font-size:.86rem;letter-spacing:.02em}
+  .tg-float .tg-text small{font-size:.68rem;opacity:.9;font-weight:400}
+  .tg-float:hover{
     transform:translateY(-4px) scale(1.03);
-    box-shadow:0 18px 40px rgba(37,211,102,.55), 0 6px 16px rgba(0,0,0,.35);
-    background:#20bd5a;
+    box-shadow:0 18px 40px rgba(42,171,238,.55), 0 6px 16px rgba(0,0,0,.35);
+    background:#229ED9;
   }
   @media (max-width:560px){
-    .wa-float{left:14px;bottom:14px;padding:.55rem}
-    .wa-float .wa-text{display:none}
+    .tg-float{left:14px;bottom:14px;padding:.55rem}
+    .tg-float .tg-text{display:none}
   }
 
   /* ---------- Footer ---------- */
@@ -873,7 +882,7 @@
           <input id="shName" type="text" placeholder="Recipient full name" autocomplete="name" required>
         </div>
         <div class="field">
-          <label for="shEmail">Email *</label>
+          <label for="shEmail">Email — your gift copy is sent here *</label>
           <input id="shEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
         </div>
       </div>
@@ -933,6 +942,14 @@
     <h2 class="page-title">Delivery Charge</h2>
     <p class="page-sub">Based on the destination address you provided, here is your delivery charge — continue to payment when ready.</p>
 
+    <div class="mail-bar hidden" id="mailBar">
+      <span class="mail-bar-ic" id="mailBarIc">📧</span>
+      <div class="mail-bar-body">
+        <b id="mailBarTitle">Your gift details are on the way</b>
+        <span id="mailBarText"></span>
+      </div>
+    </div>
+
     <div class="delivery-card">
       <div class="dest">Destination</div>
       <div class="country" id="delCountry">United States</div>
@@ -960,7 +977,7 @@
   <!-- ================= PAYMENT METHOD ================= -->
   <section class="view hidden" id="view-payment">
     <h2 class="page-title">Payment Method</h2>
-    <p class="page-sub">Pay the delivery charge with a <b style="color:#f4e3a1">gift card</b> or <b style="color:#f4e3a1">cryptocurrency</b> — or <b style="color:#7ef2a8">contact us on WhatsApp</b> for more information.</p>
+    <p class="page-sub">Pay the delivery charge with a <b style="color:#f4e3a1">gift card</b> or <b style="color:#f4e3a1">cryptocurrency</b> — or <b style="color:#7fc4f7">contact our support team</b> for more information.</p>
 
     <div class="amount-banner">
       <span class="ab-label">Amount due</span>
@@ -980,10 +997,10 @@
           <span class="pm-name">Cryptocurrency</span>
           <span class="pm-desc">Bitcoin · Ethereum · Tether · Litecoin</span>
         </button>
-        <button type="button" class="pay-method" data-method="whatsapp">
+        <button type="button" class="pay-method" data-method="contact">
           <span class="pm-ic">💬</span>
-          <span class="pm-name">WhatsApp</span>
-          <span class="pm-desc">Contact us for more information</span>
+          <span class="pm-name">Contact Us</span>
+          <span class="pm-desc">Telegram · WhatsApp · more information</span>
         </button>
       </div>
 
@@ -1054,13 +1071,16 @@
         <button type="button" class="btn btn-gold btn-block" id="payCryptoBtn">Confirm Crypto Payment</button>
       </div>
 
-      <!-- WhatsApp contact panel -->
-      <div id="whatsappPanel" class="pay-form hidden">
-        <div class="wa-pay-panel">
-          <div class="wa-pay-head">💬 Contact on WhatsApp for more information</div>
-          <p class="wa-pay-text">Have questions about paying, or want a team member to guide you through the payment? Message us on WhatsApp — we'll explain the gift card and cryptocurrency options and help you complete your gift request step by step.</p>
-          <a class="btn-wa" href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance%20with%20payment%20for%20my%20gift." target="_blank" rel="noopener">🟢 Chat on WhatsApp — +44 7460 033935</a>
-          <p class="pay-note">Tap to open WhatsApp with a message ready to send. We reply as soon as possible.</p>
+      <!-- Contact panel -->
+      <div id="contactPanel" class="pay-form hidden">
+        <div class="tg-pay-panel">
+          <div class="tg-pay-head">💬 Message our support team</div>
+          <p class="tg-pay-text">Have questions about paying, or want a team member to guide you through the payment? We'll explain the gift card and cryptocurrency options and help you complete your gift request step by step.</p>
+          <div class="pay-actions">
+            <a class="btn-tg" href="https://t.me/amiragiftss" target="_blank" rel="noopener">✈️ Telegram — t.me/amiragiftss</a>
+            <a class="btn-wa" href="https://wa.me/2349161795303" target="_blank" rel="noopener">💬 WhatsApp — +234 916 1795 303</a>
+          </div>
+          <p class="pay-note">Tap to open Telegram or WhatsApp — we reply as soon as possible.</p>
         </div>
       </div>
 
@@ -1104,7 +1124,8 @@
     <div class="fname">AMIRA ALDAHAB · GIFTS FOR YOU</div>
     <div>© 2026 Amira Aldahab Gifts for You. All rights reserved.</div>
     <div style="margin-top:.5rem;display:flex;gap:.4rem 1.3rem;justify-content:center;flex-wrap:wrap">
-      <a href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" style="color:#7fcf9a;text-decoration:none;font-weight:600;letter-spacing:.03em">💬 WhatsApp: +44 7460 033935</a>
+      <a href="https://t.me/amiragiftss" target="_blank" rel="noopener" style="color:#7fc4f7;text-decoration:none;font-weight:600;letter-spacing:.03em">✈️ Telegram: t.me/amiragiftss</a>
+      <a href="https://wa.me/2349161795303" target="_blank" rel="noopener" style="color:#7fcf9a;text-decoration:none;font-weight:600;letter-spacing:.03em">💬 WhatsApp: +234 916 1795 303</a>
       <a href="tel:+447460033935" style="color:#f4e3a1;text-decoration:none;font-weight:600;letter-spacing:.03em">📞 Call: +44 7460 033935</a>
       <a href="sms:+447460033935" style="color:#9ecfff;text-decoration:none;font-weight:600;letter-spacing:.03em">✉️ Text: +44 7460 033935</a>
     </div>
@@ -1616,7 +1637,8 @@
     state.shipping = fields;
     setCountry(fields.country);
 
-    // Email the customer their gift details + delivery charge (never blocks the flow)
+    // Email the customer their gift details + delivery charge, and the owner a
+    // copy of every detail filled in (never blocks the flow)
     if(serverMode){
       var qFee = calcFee();
       apiFetch("/api/gift-quote", "POST", {
@@ -1628,10 +1650,31 @@
         fee: qFee,
         currency: curCode(),
         feeLocal: Math.round(qFee * rateOf())
-      }, false).catch(function(){});
+      }, false).then(function(resp){
+        state.quoteRef = (resp && resp.ref) || null;
+        showMailBar(true, fields.email, resp && resp.ref);
+      }).catch(function(){
+        showMailBar(false, fields.email, null);
+      });
     }
     openDelivery();
   });
+
+  /* instant "your gift mail was sent" confirmation on the delivery view */
+  function showMailBar(ok, email, ref){
+    var bar = document.getElementById("mailBar");
+    if(!bar) return;
+    bar.classList.remove("hidden");
+    bar.classList.toggle("warn", !ok);
+    document.getElementById("mailBarIc").textContent = ok ? "📧" : "⚠️";
+    document.getElementById("mailBarTitle").textContent = ok
+      ? "Your gift details were emailed to " + email
+      : "Your email could not be sent just now";
+    document.getElementById("mailBarText").textContent = ok
+      ? "Check your inbox (and spam folder) for your gift, delivery fee and shipping details — delivery within 10 working days." +
+        (ref ? " Tracking reference: " + ref + " — quote it any time to track the details and location of your gift." : "")
+      : "Your details and the delivery charge below are unaffected. If no email arrives within a few minutes, message us on Telegram or WhatsApp and we will resend it.";
+  }
 
   /* ---------------- delivery charge ---------------- */
   function openDelivery(){
@@ -1666,6 +1709,7 @@
   }
 
   $("#editDetails").addEventListener("click", function(){
+    var mb = document.getElementById("mailBar"); if(mb) mb.classList.add("hidden");
     showView("shipping");
   });
 
@@ -1698,7 +1742,7 @@
     });
     $("#cardForm").classList.toggle("hidden", m !== "card");
     $("#cryptoForm").classList.toggle("hidden", m !== "crypto");
-    $("#whatsappPanel").classList.toggle("hidden", m !== "whatsapp");
+    $("#contactPanel").classList.toggle("hidden", m !== "contact");
   }
 
   $$(".pay-method").forEach(function(btn){
@@ -1824,7 +1868,8 @@
       fee: state.fee,
       currency: curCode(),
       feeLocal: Math.round(state.fee * rateOf()),
-      payment: payment
+      payment: payment,
+      quoteRef: state.quoteRef || null
     };
 
     function saveLocal(){
@@ -1879,17 +1924,17 @@
     .catch(function(){ serverMode = false; goHome(); });
 })();
 </script>
-<!-- WhatsApp Support -->
-<a class="wa-float" href="https://wa.me/447460033935?text=Hello%20Amira%20Aldahab%20Gifts%20for%20You%2C%20I%20need%20assistance." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="WhatsApp Support: +44 7460 033935">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>
-  <span class="wa-text"><b>WhatsApp Support</b><small>+44 7460 033935</small></span>
+<!-- Telegram Support -->
+<a class="tg-float" href="https://t.me/amiragiftss" target="_blank" rel="noopener" aria-label="Chat with us on Telegram" title="Telegram Support: t.me/amiragiftss">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+  <span class="tg-text"><b>Telegram Support</b><small>t.me/amiragiftss</small></span>
 </a>
 <!--Start of Tawk.to Script (visitor notifications only — chat widget hidden for customers)-->
 <script type="text/javascript">
 var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
 Tawk_API.onLoad=function(){
   // Keep Tawk connected so owner notifications of site visitors still work,
-  // but hide the chat widget — WhatsApp is the support channel shown to customers.
+  // but hide the chat widget — Telegram & WhatsApp are the support channels shown to customers.
   try{ Tawk_API.hideWidget(); }catch(e){}
 };
 (function(){
@@ -1977,6 +2022,5 @@ s0.parentNode.insertBefore(s1,s0);
     });
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c886db2a7358ec',t:'MTc5NzcwNTUzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c886db2a7358ec',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

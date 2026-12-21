@@ -31,7 +31,8 @@ FILES
 
 ADMIN
 -----
-1. Put admin.html in this folder and start the server.
+1. Put admin.html in this folder and start the server. (On Vercel, set the
+   ADMIN_PASSWORD environment variable; there is no built-in default password.)
 2. Open http://localhost:8080/admin.html
 3. First visit creates your admin password.
 4. All payments from every visitor appear in the dashboard.
@@ -105,30 +106,17 @@ Gmail example: enable 2-Step Verification, then create an App Password
 Without SMTP configuration the site works normally and only the email
 is skipped (the server logs a note).
 
-TELEGRAM PAYMENT ALERTS
------------------------
-Every time a customer pays for delivery, the server sends a Telegram
-message to the owner with the reference, gift, fee, payment method and
-the full delivery address (recipient, phone, email, street, city, state,
-ZIP, country, notes).
+TELEGRAM ALERTS
+---------------
+Alerts are sent to the owner's Telegram chat by the Vercel backend (app.py).
+The bot token and chat ID come ONLY from environment variables in Vercel:
+  TELEGRAM_BOT_TOKEN   the bot token from @BotFather
+  TELEGRAM_CHAT_ID     the owner's chat ID
+Do not put the token in any file in the repository. For local runs you can
+export the same two variables before starting the server.
 
-Setup (one time):
-  1. In Telegram, open @BotFather and send /newbot (e.g. "Amira Payments").
-  2. Copy the bot token BotFather gives you (looks like 123456789:ABC...).
-  3. Open your new bot and send it any message (use the Telegram account
-     linked to +44 74 6003 3935 so alerts reach that phone).
-  4. Create a file named telegram.json next to server.py:
-
-       {"token": "123456789:ABC-your-token-here", "chatId": "123456789"}
-
-     To find chatId automatically, give me the token and I will fetch it.
-
-  5. Restart the server (python3 server.py). Done — test it by placing
-     an order; the alert arrives within seconds.
-
-If telegram.json is missing, orders work normally and only the alert is
-skipped (the server logs a note). Keep telegram.json private — never
-share the token.
+Alerts are sent for: each gift request (Next button), each delivery payment,
+and each new account.
 
 Account creation was removed from the customer flow (the details email
 replaced it). The admin "Accounts Created" table and GET /api/admin/users
