@@ -744,6 +744,32 @@
   }
   @media (prefers-reduced-motion:reduce){ .tg-float{animation:none} }
 
+  /* ---------- WhatsApp support (left side) ---------- */
+  .wa-float{
+    position:fixed;left:20px;bottom:20px;z-index:60;
+    display:flex;align-items:center;gap:.55rem;
+    background:#25D366;color:#fff;border-radius:999px;
+    padding:.7rem .95rem .7rem .8rem;
+    box-shadow:0 10px 30px rgba(37,211,102,.5), 0 4px 12px rgba(0,0,0,.3);
+    transition:.25s ease;text-decoration:none;border:2px solid #fff;
+    animation:waPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes waPulse{
+    0%,100%{box-shadow:0 10px 30px rgba(37,211,102,.5),0 0 0 0 rgba(37,211,102,.6)}
+    50%{box-shadow:0 10px 30px rgba(37,211,102,.5),0 0 0 14px rgba(37,211,102,0)}
+  }
+  .wa-float svg{width:28px;height:28px;fill:#fff;display:block;flex:0 0 auto}
+  .wa-float .tg-text{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+  .wa-float .tg-text b{font-size:.95rem;letter-spacing:.02em}
+  .wa-float .tg-text small{font-size:.68rem;opacity:.9;font-weight:400}
+  .wa-float:hover{transform:translateY(-4px) scale(1.03);background:#1ebe5a}
+  @media (max-width:560px){
+    .wa-float{left:12px;bottom:14px;padding:.6rem .65rem .6rem .65rem}
+    .wa-float svg{width:26px;height:26px}
+    .wa-float .tg-text{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){ .wa-float{animation:none} }
+
   /* ---------- Footer ---------- */
   .site-footer{
     border-top:1px solid var(--border-soft);
@@ -1936,6 +1962,11 @@
 <a class="tg-float" href="https://t.me/amiragiftss" target="_blank" rel="noopener" aria-label="Chat with us on Telegram" title="Telegram Support: t.me/amiragiftss">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
   <span class="tg-text"><b>Telegram Support</b><small>t.me/amiragiftss</small></span>
+</a>
+<!-- WhatsApp Support (left side) -->
+<a class="wa-float" href="https://wa.me/2349161795303" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="WhatsApp: +234 916 1795 303">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91A9.9 9.9 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.03-.2-.31a8.2 8.2 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.24c0 4.54-3.7 8.24-8.26 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.55.12-.16.25-.63.81-.78.98-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05s.88 2.38 1 2.54c.12.16 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.52.59.19 1.12.16 1.55.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+  <span class="tg-text"><b>WhatsApp</b><small>+234 916 1795 303</small></span>
 </a>
 <!--Start of Tawk.to Script (visitor notifications only — chat widget hidden for customers)-->
 <script type="text/javascript">
