@@ -272,6 +272,7 @@ def mail_config():
         "fromName": os.environ.get("MAIL_FROM_NAME", "Amira Aldahab Gifts").strip(),
         "resendKey": os.environ.get("RESEND_API_KEY", "").strip(),
         "owner": os.environ.get("OWNER_EMAIL", "").strip() or "aldahabigiftshop@gmail.com",
+        "ownerFrom": os.environ.get("MAIL_FROM_OWNER", "").strip(),
     }
     if not cfg["host"]:
         try:
@@ -290,10 +291,10 @@ def mail_config():
     return cfg
 
 
-def send_resend(cfg, to_addr, subject, text_body, html_body):
+def send_resend(cfg, to_addr, subject, text_body, html_body, from_addr=None):
     """Send one email through the Resend REST API (https://resend.com). True on success."""
     payload = json.dumps({
-        "from": "%s <%s>" % (cfg["fromName"], cfg["from"]),
+        "from": "%s <%s>" % (cfg["fromName"], from_addr or cfg["from"]),
         "to": [to_addr],
         "subject": subject,
         "text": text_body,
@@ -316,12 +317,13 @@ def send_resend(cfg, to_addr, subject, text_body, html_body):
         return False
 
 
-def send_mail(to_addr, subject, text_body, html_body):
+def send_mail(to_addr, subject, text_body, html_body, from_addr=None):
     """Send one multipart email (plain + HTML). Resend API first, SMTP fallback.
+    from_addr (Resend only) picks the sender address; SMTP always uses MAIL_FROM.
     Returns True on success, never raises."""
     cfg = mail_config()
     if cfg.get("resendKey"):
-        if send_resend(cfg, to_addr, subject, text_body, html_body):
+        if send_resend(cfg, to_addr, subject, text_body, html_body, from_addr):
             return True
     if not cfg["host"] or not cfg["from"]:
         return False
@@ -413,11 +415,11 @@ def validate_quote(data):
 
 def gift_quote_bodies(q, ref):
     """(subject, plain, html) — the standard gift + delivery-charge email."""
-    subject = "Your gift details and delivery charge — Amira Aldahab Gifts"
+    subject = "Your gift request confirmation — Ref " + ref
     if q["giftType"] == "money":
-        gift_line = "${:,.0f} cash gift".format(q["moneyAmount"])
+        gift_line = "${:,.0f} gift amount".format(q["moneyAmount"])
         gift_big = "${:,.0f}".format(q["moneyAmount"])
-        gift_sub = "Cash gift, payable to the recipient"
+        gift_sub = "Gift amount, delivered to the recipient"
     else:
         gift_line = "{} gold bar(s) delivery".format(q["goldBars"])
         gift_big = "{} gold bar(s)".format(q["goldBars"])
@@ -431,7 +433,7 @@ def gift_quote_bodies(q, ref):
 
     text = """Hello {name},
 
-Your gift request has been received. Here are your gift details and the delivery charge:
+Thank you for your gift request. We have received your details. Here is a summary:
 
 YOUR GIFT
 {gift_line}
@@ -454,13 +456,15 @@ location of where your gift is (Telegram https://t.me/amiragiftss ·
 WhatsApp +234 916 1795 303).
 
 NEXT STEP
-Complete your payment using Gift Card or Cryptocurrency on our site — your unique
-reference number is issued at checkout:
+Continue on our website to confirm the delivery charge:
 https://www.amiragifts.shop/
 
-Need help? Message us on Telegram: https://t.me/amiragiftss — or WhatsApp: +234 916 1795 303
+Questions? Reply to this email, message us on Telegram: https://t.me/amiragiftss
+or WhatsApp: +234 916 1795 303
 
-© 2026 Amira Aldahab Gifts for You
+You received this email because you submitted a gift request at amiragifts.shop.
+
+Amira Aldahab Gifts for You
 """.format(name=q["name"], gift_line=gift_line, fee_line=fee_line,
            fee_note=fee_note, address=q["address"], ref=ref)
 
@@ -476,7 +480,7 @@ Need help? Message us on Telegram: https://t.me/amiragiftss — or WhatsApp: +23
     </td></tr>
     <tr><td style="padding:30px 32px 10px;">
       <p style="color:#e8e2d5;font-size:15px;margin:0 0 14px;">Hello {name},</p>
-      <p style="color:#b9b1a3;font-size:14px;line-height:1.65;margin:0 0 24px;">Your gift request has been received. Here are your gift details and the delivery charge for your destination:</p>
+      <p style="color:#b9b1a3;font-size:14px;line-height:1.65;margin:0 0 24px;">Thank you for your gift request. We have received your details. Here is a summary for your destination:</p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1a150d;border:1px solid #3a3020;border-radius:10px;margin-bottom:14px;">
        <tr><td style="padding:20px 22px;">
@@ -509,14 +513,14 @@ Need help? Message us on Telegram: https://t.me/amiragiftss — or WhatsApp: +23
 
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:22px;">
        <tr><td style="background:#d4af37;border-radius:8px;">
-        <a href="https://www.amiragifts.shop/" style="display:inline-block;padding:14px 30px;color:#14100a;font-weight:bold;font-size:15px;text-decoration:none;">Complete Payment &rarr;</a>
+        <a href="https://www.amiragifts.shop/" style="display:inline-block;padding:14px 30px;color:#14100a;font-weight:bold;font-size:15px;text-decoration:none;">Continue on our website &rarr;</a>
        </td></tr>
       </table>
-      <p style="color:#8d8577;font-size:13px;line-height:1.6;margin:0;">Pay with Gift Card or Cryptocurrency. Your unique reference number is issued at checkout.</p>
+      <p style="color:#8d8577;font-size:13px;line-height:1.6;margin:0;">Your reference number above stays the same for the whole order. Keep it for your records.</p>
     </td></tr>
     <tr><td style="padding:22px 32px;border-top:1px solid #2a2317;">
       <p style="font-size:13px;color:#9a8f7a;margin:0 0 6px;">Need help? Message us on Telegram: <a href="https://t.me/amiragiftss" style="color:#d4af37;text-decoration:none;">t.me/amiragiftss</a> · WhatsApp: <a href="https://wa.me/2349161795303" style="color:#d4af37;text-decoration:none;">+234 916 1795 303</a></p>
-      <p style="font-size:11px;color:#6f675b;margin:0;">&copy; 2026 Amira Aldahab Gifts for You &middot; Sent to {email}</p>
+      <p style="font-size:11px;color:#6f675b;margin:0;">You received this email because you submitted a gift request at amiragifts.shop &middot; Sent to {email}</p>
     </td></tr>
    </table>
   </td></tr>
@@ -994,7 +998,7 @@ def api_gift_quote():
     owner_ok = False
     if owner:
         osubj, otxt, ohtml = owner_quote_bodies(quote, ref)
-        owner_ok = send_mail(owner, osubj, otxt, ohtml)
+        owner_ok = send_mail(owner, osubj, otxt, ohtml, from_addr=cfg.get("ownerFrom") or None)
     notify_quote(quote, ref)  # Telegram alert to the owner
     subject, text_b, html_b = gift_quote_bodies(quote, ref)
     sent = send_mail(quote["email"], subject, text_b, html_b)
