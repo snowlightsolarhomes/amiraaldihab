@@ -636,6 +636,123 @@ def quote_hit(ip):
 
 
 # ------------------------------------------------------- sessions & admin
+TRACK_STATUSES = [
+    "Awaiting payment",
+    "Payment received",
+    "Being prepared",
+    "Dispatched",
+    "In transit",
+    "Out for delivery",
+    "Delivered",
+]
+
+
+def load_track(ref):
+    raw = get_store().get("track:" + ref)
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except Exception:
+        return None
+
+
+def save_track(track):
+    get_store().set("track:" + track["ref"], json.dumps(track))
+
+
+def index_track(email, ref):
+    """Add a reference to the customer's list and to the admin list (once)."""
+    store = get_store()
+    if ref not in store.lrange("tracks:" + email):
+        store.rpush("tracks:" + email, ref)
+    if ref not in store.lrange("trackall"):
+        store.rpush("trackall", ref)
+
+
+def add_history(track, status, note="", location=""):
+    track["status"] = status
+    track["location"] = location
+    track.setdefault("history", []).append(
+        {"status": status, "note": note, "location": location, "at": now_iso()}
+    )
+
+
+def ensure_account(name, email, password):
+    """Create the account on first use; otherwise check the password.
+    Returns (token, error_message)."""
+    store = get_store()
+    raw = store.get("user:" + email)
+    if raw:
+        try:
+            user = json.loads(raw)
+        except Exception:
+            user = None
+        if not user or hash_pw(password, user.get("salt", "")) != user.get("pw"):
+            return None, ("This email already has an account. Enter its password, "
+                          "or use a different email address.")
+        return create_session("user", email), None
+    pw_hash, salt = make_password(password)
+    created = now_iso()
+    if not store.set(
+        "user:" + email,
+        json.dumps({"name": name, "email": email, "pw": pw_hash, "salt": salt, "created": created}),
+        nx=True,
+    ):
+        return None, "This email already has an account. Please log in."
+    store.rpush("userlist", json.dumps({"name": name, "email": email, "created": created}))
+    notify_account(name, email)
+    return create_session("user", email), None
+
+
+def track_update_bodies(track):
+    from html import escape as esc
+    ref = track["ref"]
+    status = track["status"]
+    loc = track.get("location") or ""
+    subject = "Update on your gift — " + status + " — Ref " + ref
+    text_b = (
+        "Hello " + track.get("name", "") + ",\n\n"
+        "Your gift (Ref " + ref + ") has a new update.\n\n"
+        "Status: " + status + "\n"
+        + ("Location: " + loc + "\n" if loc else "")
+        + "\nYou can see every update by logging in at https://www.amiragifts.shop/my-gifts.html\n\n"
+        "Questions? Reply to this email, or message us on Telegram: https://t.me/amiragiftss\n\n"
+        "Amira Aldahab Gifts for You\n"
+    )
+    html_b = (
+        '<div style="font-family:Arial,sans-serif;color:#222;line-height:1.6;max-width:560px">'
+        "<p>Hello " + esc(track.get("name", "")) + ",</p>"
+        "<p>Your gift (Ref <b>" + esc(ref) + "</b>) has a new update.</p>"
+        "<p><b>Status:</b> " + esc(status) + "<br>"
+        + ("<b>Location:</b> " + esc(loc) + "<br>" if loc else "") + "</p>"
+        '<p><a href="https://www.amiragifts.shop/my-gifts.html">See every update in your account</a></p>'
+        '<p style="color:#777;font-size:12px">Amira Aldahab Gifts for You</p></div>'
+    )
+    return subject, text_b, html_b
+
+
+def track_public(track):
+    return {
+        "ref": track.get("ref"),
+        "name": track.get("name"),
+        "email": track.get("email"),
+        "phone": track.get("phone"),
+        "country": track.get("country"),
+        "address": track.get("address"),
+        "giftType": track.get("giftType"),
+        "moneyAmount": track.get("moneyAmount"),
+        "goldBars": track.get("goldBars"),
+        "fee": track.get("fee"),
+        "feeLocal": track.get("feeLocal"),
+        "currency": track.get("currency"),
+        "status": track.get("status"),
+        "location": track.get("location", ""),
+        "history": track.get("history", []),
+        "created": track.get("created"),
+    }
+
+
 def create_session(kind, ident):
     token = secrets.token_hex(32)
     get_store().set(
@@ -831,7 +948,56 @@ def api_admin_users():
     return send_json(200, {"users": users})
 
 
+@app.route("/api/track/mine")
+def api_track_mine():
+    session = get_session(bearer(), "user")
+    if not session:
+        return send_json(401, {"error": "Please log in to see your gifts."})
+    out = []
+    for ref in reversed(get_store().lrange("tracks:" + session["ident"])):
+        track = load_track(ref)
+        if track:
+            out.append(track_public(track))
+    return send_json(200, {"tracks": out})
+
+
+@app.route("/api/admin/tracks")
+def api_admin_tracks():
+    session = get_session(bearer(), "admin")
+    if not session:
+        return send_json(403, {"error": "Admin access required"})
+    out = []
+    for ref in reversed(get_store().lrange("trackall")):
+        track = load_track(ref)
+        if track:
+            out.append(track_public(track))
+    return send_json(200, {"tracks": out, "statuses": TRACK_STATUSES})
+
+
 # ---------------- POST ----------------
+@app.route("/api/admin/track/status", methods=["POST"])
+def api_admin_track_status():
+    session = get_session(bearer(), "admin")
+    if not session:
+        return send_json(403, {"error": "Admin access required"})
+    data = read_json()
+    if data is None:
+        return send_json(400, {"error": "Invalid JSON"})
+    ref = str(data.get("ref") or "").strip().upper()
+    status = str(data.get("status") or "").strip()
+    location = str(data.get("location") or "").strip()[:120]
+    note = str(data.get("note") or "").strip()[:300]
+    if status not in TRACK_STATUSES:
+        return send_json(400, {"error": "Choose a valid status."})
+    track = load_track(ref)
+    if not track:
+        return send_json(404, {"error": "Gift not found."})
+    add_history(track, status, note, location)
+    save_track(track)
+    subject, text_b, html_b = track_update_bodies(track)
+    sent = send_mail(track["email"], subject, text_b, html_b)
+    return send_json(200, {"ok": True, "emailed": bool(sent), "track": track_public(track)})
+
 @app.route("/api/auth/signup", methods=["POST"])
 def api_signup():
     data = read_json()
@@ -917,6 +1083,28 @@ def api_orders_create():
             record["ref"] = ref
             record["user"] = user_email
             store.rpush("orders", json.dumps(record))
+            track = load_track(ref)
+            if track is None:
+                track = {
+                    "ref": ref,
+                    "name": order["shipping"].get("name", ""),
+                    "email": user_email,
+                    "phone": order["shipping"].get("phone", ""),
+                    "country": order["shipping"].get("country", ""),
+                    "address": order["shipping"].get("address", ""),
+                    "giftType": order.get("giftType"),
+                    "moneyAmount": order.get("moneyAmount"),
+                    "goldBars": order.get("goldBars"),
+                    "fee": order.get("fee"),
+                    "feeLocal": order.get("feeLocal"),
+                    "currency": order.get("currency"),
+                    "created": record["created"],
+                    "history": [],
+                }
+                index_track(user_email, ref)
+            track["paid"] = True
+            add_history(track, "Payment received", "Payment submitted at checkout")
+            save_track(track)
             notify_order(record, ref)  # sync: serverless cannot rely on background threads
             return send_json(201, {"ref": ref, "created": record["created"]})
     return send_json(500, {"error": "Could not allocate a reference. Try again."})
@@ -992,7 +1180,35 @@ def api_gift_quote():
     error, quote = validate_quote(data)
     if error:
         return send_json(400, {"error": error})
+    token = None
+    password = str(data.get("password") or "")
+    if password:
+        if len(password) < 6:
+            return send_json(400, {"error": "Password must be at least 6 characters."})
+        token, err = ensure_account(quote["name"], quote["email"], password)
+        if err:
+            return send_json(401, {"error": err})
     ref = "AMR-" + secrets.token_hex(3).upper()
+    created = now_iso()
+    track = {
+        "ref": ref,
+        "name": quote["name"],
+        "email": quote["email"],
+        "phone": quote["phone"],
+        "country": quote["country"],
+        "address": quote["address"],
+        "giftType": quote["giftType"],
+        "moneyAmount": quote["moneyAmount"],
+        "goldBars": quote["goldBars"],
+        "fee": quote["fee"],
+        "feeLocal": quote["feeLocal"],
+        "currency": quote["currency"],
+        "created": created,
+        "history": [],
+    }
+    add_history(track, "Awaiting payment", "Gift request received")
+    save_track(track)
+    index_track(quote["email"], ref)
     cfg = mail_config()
     owner = (cfg.get("owner") or cfg.get("from") or "").strip()
     owner_ok = False
@@ -1004,7 +1220,11 @@ def api_gift_quote():
     sent = send_mail(quote["email"], subject, text_b, html_b)
     if sent:
         quote_hit(ip)
-    return send_json(200, {"ok": True, "sent": bool(sent), "ref": ref, "ownerSent": bool(owner_ok)})
+    out = {"ok": True, "sent": bool(sent), "ref": ref, "ownerSent": bool(owner_ok)}
+    if token:
+        out["token"] = token
+        out["user"] = {"name": quote["name"], "email": quote["email"]}
+    return send_json(200, out)
 
 
 # ---------------- static + catch-all ----------------
@@ -1015,6 +1235,8 @@ def static_or_404(path):
         return serve_file("index.html")
     if path == "admin.html":
         return serve_file("admin.html")
+    if path in ("my-gifts.html", "tracking-admin.html"):
+        return serve_file(path)
     return send_json(404, {"error": "Not found"})
 
 

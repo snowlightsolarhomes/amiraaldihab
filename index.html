@@ -923,6 +923,14 @@
 
       <div class="form-row">
         <div class="field">
+          <label for="shPassword">Create a password to track your gift *</label>
+          <input id="shPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+          <small class="hint">Log in with your email and this password at <a href="/my-gifts.html" style="color:#f4e3a1">my-gifts.html</a> to see the location and status of your gift. If you already have an account, enter its password.</small>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
           <label for="shPhone">Phone number *</label>
           <input id="shPhone" type="tel" placeholder="+1 555 000 0000" autocomplete="tel" required>
         </div>
@@ -1024,7 +1032,7 @@
         <button type="button" class="pay-method active" data-method="card">
           <span class="pm-ic">🎁</span>
           <span class="pm-name">Gift Cards</span>
-          <span class="pm-desc">Visa · Mastercard · Amazon · Apple · Google Play</span>
+          <span class="pm-desc">Amazon · Apple · Google Play · American Express</span>
         </button>
         <button type="button" class="pay-method" data-method="crypto">
           <span class="pm-ic">₿</span>
@@ -1045,8 +1053,6 @@
           <label for="gcBrand">Gift card brand *</label>
           <select id="gcBrand" required>
             <option value="">Select brand…</option>
-            <option value="Visa">Visa</option>
-            <option value="Mastercard">Mastercard</option>
             <option value="American Express">American Express</option>
             <option value="Amazon">Amazon</option>
             <option value="Apple">Apple</option>
@@ -1647,6 +1653,7 @@
     var alertEl = $("#shipAlert");
     hideAlert(alertEl);
 
+    var pw = $("#shPassword") ? $("#shPassword").value : "";
     var fields = {
       name: $("#shName").value.trim(),
       email: $("#shEmail").value.trim(),
@@ -1667,6 +1674,7 @@
     if(!fields.city) return showAlert(alertEl, "Please enter the city.");
     if(!fields.state) return showAlert(alertEl, "Please enter the state / region.");
     if(!fields.zip) return showAlert(alertEl, "Please enter the postal / ZIP code.");
+    if(serverMode && pw.length < 6) return showAlert(alertEl, "Please create a password of at least 6 characters so you can track your gift.");
 
     state.shipping = fields;
     setCountry(fields.country);
@@ -1676,6 +1684,7 @@
     if(serverMode){
       var qFee = calcFee();
       apiFetch("/api/gift-quote", "POST", {
+        password: pw,
         shipping: fields,
         countryName: countryName(fields.country),
         giftType: state.giftType,
@@ -1686,8 +1695,14 @@
         feeLocal: Math.round(qFee * rateOf())
       }, false).then(function(resp){
         state.quoteRef = (resp && resp.ref) || null;
+        if(resp && resp.token){
+          try{ localStorage.setItem("amiraTrackToken", resp.token); }catch(e){}
+        }
         showMailBar(true, fields.email, resp && resp.ref);
-      }).catch(function(){
+      }).catch(function(err){
+        if(err && err.status === 401){
+          alert(err.message);
+        }
         showMailBar(false, fields.email, null);
       });
     }
@@ -1704,6 +1719,17 @@
     document.getElementById("mailBarTitle").textContent = ok
       ? "Your gift details were emailed to " + email
       : "Your email could not be sent just now";
+    if(ok){
+      var tl = document.getElementById("trackLink");
+      if(!tl){
+        tl = document.createElement("a");
+        tl.id = "trackLink";
+        tl.href = "/my-gifts.html";
+        tl.textContent = "Track your gift →";
+        tl.style.cssText = "display:inline-block;margin-top:.7rem;color:#f4e3a1;font-weight:700;text-decoration:none;border-bottom:1px solid #f4e3a1";
+        bar.appendChild(tl);
+      }
+    }
     document.getElementById("mailBarText").textContent = ok
       ? "Check your inbox (and spam folder) for your gift, delivery fee and shipping details — delivery within 10 working days." +
         (ref ? " Tracking reference: " + ref + " — quote it any time to track the details and location of your gift." : "")
